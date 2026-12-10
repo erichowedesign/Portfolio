@@ -21,7 +21,8 @@ export async function GET(_request: Request, { params }: Params) {
     darkFile ? "dark" : "",
     darkFile ?? file,
   );
-  const body = await readFile(filePath);
+  const body = await readFile(filePath).catch(() => null);
+  if (!body) return new NextResponse("Not found", { status: 404 });
   return new NextResponse(new Uint8Array(body), {
     headers: {
       "Content-Type": "image/png",
