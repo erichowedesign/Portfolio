@@ -30,6 +30,8 @@ export const darkImageFor: Record<string, string> = {
   "/images/projects/nikeplus/10.jpg": "/images/projects/nikeplus/dark/10.png",
   "/images/projects/nikeplus/11.jpg": "/images/projects/nikeplus/dark/11.png",
   "/images/projects/nikeplus/12.jpg": "/images/projects/nikeplus/dark/12.png",
+  "/nike/media/designing-for-designers/cover.png":
+    "/nike/media/designing-for-designers/dark-cover.png",
 };
 
 export function darkVariant(src?: string) {
