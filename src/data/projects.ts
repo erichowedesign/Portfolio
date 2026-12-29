@@ -39,6 +39,10 @@ type ProjectBase = {
   title: string;
   category: string;
   year: string;
+  /** Title shown on the Nike landing tile. Falls back to `title`. */
+  tileTitle?: string;
+  /** Subtitle shown on the Nike landing tile. Falls back to category and year. */
+  tileMeta?: string;
   /** One line shown on project cards. */
   summary: string;
   tags: string[];
@@ -223,8 +227,10 @@ export const projects: Project[] = [
     collection: "nike",
     slug: "designing-for-designers",
     title: "Designing for Designers",
+    tileTitle: "Footwear Color & Material Design",
+    tileMeta: "2018-2020",
     category: "UX / Product Designer",
-    year: "",
+    year: "2018-2020",
     summary: "Bridging creative exploration with footwear manufacturing at Nike",
     tags: [],
     cover: designersMedia("cover.png"),

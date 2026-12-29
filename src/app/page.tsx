@@ -54,6 +54,7 @@ export default function HomePage() {
       <div className="layout-split">
         <div className="mb-10 flex flex-col lg:mb-0 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pb-6 lg:pt-9">
           <p className="site-name type-display w-fit font-display text-text-strong-950">{siteConfig.name}</p>
+          <div className="site-name-sizer" aria-hidden />
           <div className="home-copy flex min-h-0 flex-1 flex-col">
             <p className="mt-3 text-[22px] font-light italic leading-[30px] tracking-[0.44px] text-gray-500">
               {siteConfig.title}

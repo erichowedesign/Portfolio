@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { ContactDockSlot } from "@/components/ContactRow";
-import { Eyebrow } from "@/components/Eyebrow";
 import { CircleButton } from "@/components/SplitGalleryLayout";
 import {
   adjacentPortfolioStops,
@@ -37,9 +36,11 @@ export default async function NikePage({ searchParams }: Props) {
           <Link href="/" className="site-name self-start font-display text-[20px] leading-[24px] text-text-strong-950">
             {siteConfig.name}
           </Link>
+          <div className="site-name-sizer" aria-hidden />
           <div className="project-nav mt-6">
             <div className="mb-12 flex h-auto flex-wrap items-start justify-between gap-y-3 lg:h-[38px] lg:flex-nowrap">
-              <CircleButton href="/#work" label="Work" ariaLabel="Back to work" direction="previous" />
+              <div className="site-back-sizer" aria-hidden />
+              <CircleButton href="/#work" label="Work" ariaLabel="Back to work" direction="previous" className="site-back" />
               <nav aria-label="More projects" className="flex items-start gap-3">
                 <CircleButton
                   href={previous.href}
@@ -57,8 +58,7 @@ export default async function NikePage({ searchParams }: Props) {
             </div>
           </div>
           <div className="project-copy flex min-h-0 flex-1 flex-col">
-            <Eyebrow>{nikeCollection.period}</Eyebrow>
-            <h1 className="type-title mt-6 font-black text-text-strong-950">
+            <h1 className="type-title font-black text-text-strong-950">
               {nikeCollection.title}
             </h1>
             <p className="type-sub mt-3 font-normal italic text-text-strong-950">
@@ -155,10 +155,10 @@ function NikeTiles({ projects }: { projects: Project[] }) {
             )}
             <div className="px-6 pb-6 pt-6">
               <h2 className="type-card font-black text-gray-950 dark:text-gray-50">
-                {project.title}
+                {project.tileTitle ?? project.title}
               </h2>
               <p className="mt-[15px] text-[16px] font-normal leading-[19px] text-gray-400">
-                {project.year ? `${project.category} - ${project.year}` : project.category}
+                {project.tileMeta ?? (project.year ? `${project.category} - ${project.year}` : project.category)}
               </p>
             </div>
           </div>
