@@ -110,17 +110,22 @@ export default async function NikePage({ searchParams }: Props) {
             <div className="image-well pointer-events-none absolute inset-0 rounded-[40px] bg-gray-100 shadow-[0_10px_15px_-3px_rgba(0,0,0,0.1),0_4px_6px_-4px_rgba(0,0,0,0.1)] dark:bg-gray-800" />
             <div className="relative h-full overflow-hidden rounded-[40px] p-4 sm:p-9 lg:p-0">
               <div className="project-images split-scroll lg:absolute lg:inset-9 lg:overflow-y-auto lg:overscroll-contain lg:rounded-[10px]">
-                <img
-                  src="/images/home/light/nike.png"
-                  alt=""
-                  className="project-hero aspect-video w-full rounded-[10px] object-cover dark:hidden"
-                />
-                <img
-                  src="/images/home/dark/nike.png"
-                  alt=""
-                  className="project-hero hidden aspect-video w-full rounded-[10px] object-cover dark:block"
-                />
-                {unlocked && <NikeTiles projects={projects} />}
+                {unlocked ? (
+                  <NikeTiles projects={projects} />
+                ) : (
+                  <>
+                    <img
+                      src="/images/home/light/nike.png"
+                      alt=""
+                      className="project-hero aspect-video w-full rounded-[10px] object-cover dark:hidden"
+                    />
+                    <img
+                      src="/images/home/dark/nike.png"
+                      alt=""
+                      className="project-hero hidden aspect-video w-full rounded-[10px] object-cover dark:block"
+                    />
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -144,7 +149,7 @@ function ThemePhoto({ src }: { src: string }) {
 
 function NikeTiles({ projects }: { projects: Project[] }) {
   return (
-    <div className="mt-6 grid grid-cols-1 gap-6">
+    <div className="grid grid-cols-1 gap-6">
       {projects.map((project) => (
         <Link key={project.slug} href={projectHref(project)} className="tile-glow block rounded-[10px]">
           <div className="overflow-hidden rounded-[10px] bg-gray-50 dark:bg-gray-900">
