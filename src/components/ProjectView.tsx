@@ -1,6 +1,7 @@
 import { getNextProject, type Project } from "@/data/projects";
 import { CaseStudyLayout } from "@/components/CaseStudyLayout";
 import { GalleryLayout } from "@/components/GalleryLayout";
+import { DesigningForDesignersLayout } from "@/components/DesigningForDesignersLayout";
 import { NikeCaseLayout } from "@/components/NikeCaseLayout";
 import { SplitGalleryLayout } from "@/components/SplitGalleryLayout";
 import { NextProject } from "@/components/NextProject";
@@ -14,6 +15,8 @@ export function ProjectView({ project }: { project: Project }) {
         <CaseStudyLayout project={project} />
       ) : project.presentation === "nike-case" ? (
         <NikeCaseLayout project={project} />
+      ) : project.presentation === "designers-case" ? (
+        <DesigningForDesignersLayout project={project} />
       ) : project.presentation === "split" ? (
         <SplitGalleryLayout project={project} />
       ) : (
@@ -22,7 +25,9 @@ export function ProjectView({ project }: { project: Project }) {
       {next.slug !== project.slug &&
         !(
           project.kind === "gallery" &&
-          (project.presentation === "split" || project.presentation === "nike-case")
+          (project.presentation === "split" ||
+            project.presentation === "nike-case" ||
+            project.presentation === "designers-case")
         ) && <NextProject project={next} />}
     </>
   );
