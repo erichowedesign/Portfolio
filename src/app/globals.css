@@ -990,15 +990,8 @@ html:has(.nike-case) .site-name {
 html:has(.home-stage) .site-name {
   position: fixed;
   top: var(--chrome-home-name-top);
-  left: var(--page-pad);
+  left: calc(max(0px, (100vw - var(--stage-max)) / 2) + var(--page-pad));
   z-index: 40;
-}
-
-@media (min-width: 1024px) {
-  /* Home stage is shifted down and transformed, so fixed coordinates are relative to that box. */
-  html:has(.home-stage) .site-name {
-    top: calc(var(--chrome-home-name-top) - 3rem);
-  }
 }
 
 .site-name-sizer {
