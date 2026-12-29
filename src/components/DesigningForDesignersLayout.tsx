@@ -204,11 +204,11 @@ export function DesigningForDesignersLayout({ project }: { project: GalleryProje
       className="designers-case relative min-h-screen font-inter"
       style={{ backgroundColor: pageBg, color: pageFg }}
     >
-      <div data-case-chrome className="pointer-events-none fixed left-10 top-0 z-40 flex flex-col items-start">
+      <div data-case-chrome className="designers-chrome-top pointer-events-none fixed z-40 flex flex-col items-start">
         <Link
           href="/"
           data-case-name
-          className="pointer-events-auto mt-4 inline-block font-display text-[20px] leading-[24px] transition-[color] duration-[350ms] ease-in-out"
+          className="site-name pointer-events-auto inline-block font-display text-[20px] leading-[24px] transition-[color] duration-[350ms] ease-in-out"
           style={{ color: nameInk }}
         >
           {siteConfig.name}
@@ -217,7 +217,7 @@ export function DesigningForDesignersLayout({ project }: { project: GalleryProje
           href="/nike"
           data-case-back
           aria-label="Nike"
-          className="pointer-events-auto mt-9 flex h-[38px] w-[38px] items-center justify-center rounded-full border transition-[color,border-color] duration-[350ms] ease-in-out"
+          className="pointer-events-auto mt-6 flex h-[38px] w-[38px] items-center justify-center rounded-full border transition-[color,border-color] duration-[350ms] ease-in-out"
           style={{ color: backInk, borderColor: backInk }}
         >
           <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden>
@@ -229,10 +229,12 @@ export function DesigningForDesignersLayout({ project }: { project: GalleryProje
       <div
         data-case-chrome
         data-case-footer
-        className="fixed bottom-10 left-10 z-40 transition-[color] duration-[350ms] ease-in-out"
+        className="designers-chrome-footer pointer-events-none fixed z-40 transition-[color] duration-[350ms] ease-in-out"
         style={{ color: footerInk }}
       >
-        <CaseFooter />
+        <div className="pointer-events-auto w-fit">
+          <CaseFooter />
+        </div>
       </div>
 
       <HeroHandoff pageMuted={pageMuted} />
@@ -359,7 +361,7 @@ function HeroHandoff({ pageMuted }: { pageMuted: string }) {
         data-hero
         className="hero-pin motion-reduce:static"
       >
-        <div ref={heroFadeRef} className="hero-fade designers-frame mx-auto pb-24 pt-[116px] lg:pb-32 lg:pt-[84px]">
+        <div ref={heroFadeRef} className="hero-fade designers-frame mx-auto pb-24 pt-[148px] lg:pb-32 lg:pt-[84px]">
           <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-x-5 lg:gap-y-0">
             <div className="lg:col-span-4 lg:pt-8">
               <img src={media("swoosh.svg")} alt="" width={219} height={75} className="h-auto w-[clamp(140px,11.4vw,219px)]" />

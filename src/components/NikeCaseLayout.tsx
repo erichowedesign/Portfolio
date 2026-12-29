@@ -29,8 +29,10 @@ export function NikeCaseLayout({ project }: { project: GalleryProject }) {
           <Link href="/" className="site-name self-start font-display text-[20px] leading-[24px] text-text-strong-950">
             {siteConfig.name}
           </Link>
+          <div className="site-name-sizer" aria-hidden />
           <div className="project-nav mt-6">
             <div className="mb-12 flex h-auto flex-wrap items-start justify-between gap-y-3 lg:h-[38px] lg:flex-nowrap">
+              <div className="site-back-sizer" aria-hidden />
               <BreadcrumbBack />
               <nav aria-label="More projects" className="flex items-start gap-3">
                 <CircleButton
@@ -122,7 +124,7 @@ function BreadcrumbBack() {
     "inline-flex items-center gap-2 overflow-hidden whitespace-nowrap transition-[max-width,opacity,margin] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] max-lg:ml-2.5 max-lg:max-w-[9rem] max-lg:opacity-100 lg:max-w-0 lg:opacity-0 lg:group-hover:ml-2.5 lg:group-hover:max-w-[9rem] lg:group-hover:opacity-100 lg:group-focus-within:ml-2.5 lg:group-focus-within:max-w-[9rem] lg:group-focus-within:opacity-100";
 
   return (
-    <div className="btn-glow group inline-flex h-[38px] shrink-0 items-center justify-center rounded-[25px] border border-current px-[17px] text-gray-600 hover:px-[17px] focus-within:px-[17px] dark:text-gray-300 lg:px-[13.4px]">
+    <div className="site-back btn-glow group inline-flex h-[38px] shrink-0 items-center justify-center rounded-[25px] border border-current px-[17px] text-gray-600 hover:px-[17px] focus-within:px-[17px] dark:text-gray-300 lg:px-[13.4px]">
       <Arrow direction="previous" />
       <span className={reveal}>
         <Link href="/#work" aria-label="Back to work" className={label}>

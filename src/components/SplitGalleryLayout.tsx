@@ -53,9 +53,11 @@ export function SplitGalleryLayout({ project }: { project: GalleryProject }) {
           <Link href="/" className="site-name self-start font-display text-[20px] leading-[24px] text-text-strong-950">
             {siteConfig.name}
           </Link>
+          <div className="site-name-sizer" aria-hidden />
           <div className="project-nav mt-6">
             <div className="mb-12 flex h-auto flex-wrap items-start justify-between gap-y-3 lg:h-[38px] lg:flex-nowrap">
-              <CircleButton href={back.href} label="Work" ariaLabel={back.label} direction="previous" />
+              <div className="site-back-sizer" aria-hidden />
+              <CircleButton href={back.href} label="Work" ariaLabel={back.label} direction="previous" className="site-back" />
               <nav aria-label="More projects" className="flex items-start gap-3">
                 <CircleButton
                   href={previous.href}
@@ -225,11 +227,13 @@ export function CircleButton({
   label,
   ariaLabel,
   direction,
+  className = "",
 }: {
   href: string;
   label: string;
   ariaLabel: string;
   direction: "previous" | "next";
+  className?: string;
 }) {
   const next = direction === "next";
 
@@ -237,7 +241,7 @@ export function CircleButton({
     <Link
       href={href}
       aria-label={ariaLabel}
-      className="btn-glow group inline-flex h-[38px] shrink-0 items-center justify-center rounded-[25px] border border-current px-[17px] text-gray-600 hover:px-[17px] focus-visible:px-[17px] dark:text-gray-300 lg:px-[13.4px]"
+      className={`btn-glow group inline-flex h-[38px] shrink-0 items-center justify-center rounded-[25px] border border-current px-[17px] text-gray-600 hover:px-[17px] focus-visible:px-[17px] dark:text-gray-300 lg:px-[13.4px] ${className}`}
     >
       {!next && <Arrow direction="previous" />}
       <span

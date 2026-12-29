@@ -18,6 +18,19 @@
   --type-card-leading: calc(var(--type-card) * 29 / 24);
   --copy-title: clamp(406px, 406px + (100vw - 1440px) * 0.2, 502px);
   --copy-body: clamp(440px, 440px + (100vw - 1440px) * 0.2, 536px);
+  --chrome-name-top: 32px;
+  --chrome-back-top: 80px;
+  --chrome-footer-bottom: 24px;
+  --chrome-home-name-top: 32px;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --chrome-name-top: 28px;
+    --chrome-back-top: 76px;
+    --chrome-footer-bottom: 76px;
+    --chrome-home-name-top: 84px;
+  }
 }
 
 .layout-frame {
@@ -107,7 +120,9 @@
   body:has(.designers-case) > header,
   body:has(.designers-case) > footer,
   body:has(.home-stage) > header,
-  body:has(.home-stage) > footer:not(.site-contact-dock) {
+  body:has(.home-stage) > footer:not(.site-contact-dock),
+  body:has(.split-stage) > footer:not(.site-contact-dock),
+  body:has(.nike-case) > footer:not(.site-contact-dock) {
     display: none;
   }
 
@@ -937,16 +952,86 @@ html[data-project-move="back"] .project-copy {
   display: none;
 }
 
-@media (min-width: 1024px) {
-  body:has(.home-stage) .site-contact-dock,
-  body:has(.split-stage) .site-contact-dock,
-  body:has(.nike-case) .site-contact-dock {
-    display: block;
-  }
+body:has(.home-stage) .site-contact-dock,
+body:has(.split-stage) .site-contact-dock,
+body:has(.nike-case) .site-contact-dock {
+  display: block;
+  top: auto;
+  right: auto;
+  bottom: var(--chrome-footer-bottom);
+  left: 0;
+}
 
-  body:has(.designers-case) .site-contact-dock {
-    display: none;
+body:has(.home-stage) .site-contact-dock .layout-frame,
+body:has(.split-stage) .site-contact-dock .layout-frame,
+body:has(.nike-case) .site-contact-dock .layout-frame {
+  max-width: none;
+  padding-left: var(--page-pad);
+  padding-right: var(--page-pad);
+}
+
+body:has(.designers-case) .site-contact-dock {
+  display: none;
+}
+
+.contact-dock-slot {
+  display: none;
+}
+
+/* Keep the name, back button, and footer pinned while the page scrolls. */
+html:has(.split-stage) .site-name,
+html:has(.nike-case) .site-name {
+  position: fixed;
+  top: var(--chrome-name-top);
+  left: var(--page-pad);
+  z-index: 40;
+}
+
+html:has(.home-stage) .site-name {
+  position: fixed;
+  top: var(--chrome-home-name-top);
+  left: var(--page-pad);
+  z-index: 40;
+}
+
+@media (min-width: 1024px) {
+  /* Home stage is shifted down and transformed, so fixed coordinates are relative to that box. */
+  html:has(.home-stage) .site-name {
+    top: calc(var(--chrome-home-name-top) - 3rem);
   }
+}
+
+.site-name-sizer {
+  display: block;
+  height: 24px;
+}
+
+.home-stage .site-name-sizer {
+  height: var(--type-display-leading);
+}
+
+.site-back {
+  position: fixed;
+  top: var(--chrome-back-top);
+  left: var(--page-pad);
+  z-index: 40;
+}
+
+.site-back-sizer {
+  display: block;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+}
+
+.designers-chrome-top {
+  top: var(--chrome-name-top);
+  left: var(--page-pad);
+}
+
+.designers-chrome-footer {
+  bottom: var(--chrome-footer-bottom);
+  left: var(--page-pad);
 }
 
 /* Light project pages use a white canvas. The header shares that fill. */

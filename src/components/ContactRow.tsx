@@ -37,7 +37,7 @@ export function ContactRow({ className = "" }: { className?: string }) {
 /** Shared footer. One position on every portfolio page, outside the scrolling columns. */
 export function ContactDock() {
   return (
-    <footer className="site-contact-dock pointer-events-none fixed inset-x-0 bottom-[76px] z-40">
+    <footer className="site-contact-dock pointer-events-none fixed z-40">
       <div className="layout-frame mx-auto">
         <ContactRow className="pointer-events-auto w-fit" />
       </div>
@@ -49,8 +49,7 @@ export function ContactDock() {
 export function ContactDockSlot({ marginClass }: { marginClass: string }) {
   return (
     <>
-      <ContactRow className="mt-10 lg:hidden" />
-      <div className={`mt-10 hidden h-[38px] lg:mt-0 lg:block ${marginClass}`} aria-hidden />
+      <div className={`contact-dock-slot mt-10 hidden h-[38px] lg:mt-0 lg:block ${marginClass}`} aria-hidden />
     </>
   );
 }
