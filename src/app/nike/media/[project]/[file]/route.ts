@@ -5,6 +5,7 @@ import { getPrototype } from "@/data/prototypes";
 
 const DESIGNERS = new Set([
   "cover.png",
+  "dark-cover.png",
   "swoosh.svg",
   "shoe-01.png",
   "shoe-02.png",
