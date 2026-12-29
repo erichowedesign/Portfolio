@@ -50,7 +50,7 @@ const tiles = [
 
 export default function HomePage() {
   return (
-    <div className="home-stage layout-frame mx-auto pb-16 pt-8 font-inter lg:fixed lg:bottom-4 lg:left-1/2 lg:top-12 lg:z-30 lg:flex lg:w-full lg:-translate-x-1/2 lg:flex-col lg:overflow-visible lg:pb-0 lg:pt-0">
+    <div className="home-stage layout-frame mx-auto pb-16 pt-8 font-inter lg:fixed lg:bottom-4 lg:left-0 lg:right-0 lg:top-12 lg:z-30 lg:flex lg:w-full lg:flex-col lg:overflow-visible lg:pb-0 lg:pt-0">
       <div className="layout-split">
         <div className="mb-10 flex flex-col lg:mb-0 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pb-6 lg:pt-9">
           <p className="site-name type-display w-fit font-display text-text-strong-950">{siteConfig.name}</p>

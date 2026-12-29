@@ -30,7 +30,7 @@ export default async function NikePage({ searchParams }: Props) {
   const projects = getCollectionProjects(nikeCollection.slug).filter((project) => project.cover.src);
 
   return (
-    <article className="split-stage layout-frame mx-auto pb-16 pt-8 font-inter lg:fixed lg:bottom-14 lg:left-1/2 lg:top-0 lg:z-30 lg:flex lg:w-full lg:-translate-x-1/2 lg:flex-col lg:overflow-visible lg:pb-0 lg:pt-7">
+    <article className="split-stage layout-frame mx-auto pb-16 pt-8 font-inter lg:fixed lg:bottom-14 lg:left-0 lg:right-0 lg:top-0 lg:z-30 lg:flex lg:w-full lg:flex-col lg:overflow-visible lg:pb-0 lg:pt-7">
       <div className="layout-split">
         <aside className="split-scroll mb-10 flex flex-col lg:mb-0 lg:h-full lg:min-h-0 lg:overflow-y-auto">
           <Link href="/" className="site-name self-start font-display text-[20px] leading-[24px] text-text-strong-950">
