@@ -63,6 +63,15 @@
     scroll-behavior: smooth;
   }
 
+  html:has(.prototype-stage) {
+    overflow: hidden;
+  }
+
+  /* The player covers the whole viewport, so the site chrome must also leave the tab order. */
+  body:has(.prototype-stage) > :is(.site-nav, .site-contact-dock, footer) {
+    display: none;
+  }
+
   /* Split project pages pin the image well to the viewport. */
   @media (min-width: 1024px) {
     html:has(.split-stage),
@@ -95,9 +104,463 @@
 
   body:has(.split-stage) > header,
   body:has(.nike-case) > header,
+  body:has(.designers-case) > header,
+  body:has(.designers-case) > footer,
   body:has(.home-stage) > header,
   body:has(.home-stage) > footer:not(.site-contact-dock) {
     display: none;
+  }
+
+  html:has(.designers-case),
+  body:has(.designers-case),
+  .designers-case {
+    transition: background-color 0.35s ease-in-out, color 0.35s ease-in-out;
+  }
+
+  html[data-hard-tone],
+  body[data-hard-tone],
+  .designers-case[data-hard-tone],
+  html[data-hard-tone] [data-case-chrome],
+  html[data-hard-tone] [data-case-name],
+  html[data-hard-tone] [data-case-back],
+  html[data-hard-tone] [data-case-footer] {
+    transition: none;
+  }
+
+  .designers-frame {
+    width: 100%;
+    max-width: 1920px;
+    padding-left: clamp(24px, 7.3vw, 140px);
+    padding-right: clamp(24px, 7.3vw, 140px);
+  }
+
+  /* Designing With Designers shares the page fill so Feature Spotlight can
+     ease the whole background, including the section still leaving above. */
+  .designing-with,
+  .feature-spotlight {
+    background: transparent;
+    color: inherit;
+    transition: color 0.35s ease-in-out;
+  }
+
+  .hero-handoff .hero-pin {
+    position: sticky;
+    top: var(--hero-stick-top, 0px);
+    z-index: 1;
+    min-height: 100vh;
+    background: #0a0a0a;
+    color: #ffffff;
+    opacity: 1;
+  }
+
+  .hero-handoff .challenge-panel {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    overflow: hidden;
+    background: #cfff5e;
+    color: #0a0a0a;
+    border-radius: 20px 20px 0 0;
+    opacity: 1;
+  }
+
+  .hours-statement {
+    height: 310vh;
+  }
+
+  .my-role-handoff .hours-pin {
+    z-index: 1;
+  }
+
+  .my-role-handoff [data-my-role] {
+    z-index: 20;
+  }
+
+  .creative-reveal {
+    z-index: 1;
+    margin-top: -100vh;
+  }
+
+  .creative-reveal .creative-environment {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    min-height: 100vh;
+  }
+
+  .creative-reveal-hold {
+    /* 100vh while My Role slides away, then extra hold before Creative scrolls. */
+    height: 160vh;
+    background: #0a0a0a;
+  }
+
+  .protect-handoff {
+    background: #cfff5e;
+  }
+
+  .protect-handoff .impact-hours {
+    position: sticky;
+    top: var(--hours-stick-top, 0px);
+    z-index: 1;
+    background: #cfff5e;
+  }
+
+  .protect-track {
+    position: relative;
+    z-index: 20;
+  }
+
+  .protect-track::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 0;
+    height: 20px;
+    background: #cfff5e;
+    pointer-events: none;
+  }
+
+  .protect-panel {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    overflow: hidden;
+    background: #ffffff;
+    color: #0a0a0a;
+    border-radius: 20px;
+  }
+
+  @media (min-width: 1024px) and (min-height: 981px) {
+    .protect-panel {
+      height: 100vh;
+    }
+  }
+
+  .sla-reveal {
+    z-index: 10;
+    margin-top: -100vh;
+  }
+
+  .sla-reveal .smart-line-art {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    min-height: 100vh;
+    background: #0a0a0a;
+  }
+
+  .sla-reveal-hold {
+    /* 100vh while Protect slides away and reveals pinned Smart Line Art. */
+    height: 100vh;
+    background: #0a0a0a;
+  }
+
+  .closing-reveal {
+    z-index: 1;
+    /* 100vh hold under Smart Line Art, then 100vh while that section slides away. */
+    margin-top: -200vh;
+  }
+
+  .closing-reveal .closing-statement {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    min-height: 100vh;
+    background: #0a0a0a;
+  }
+
+  .closing-reveal-hold {
+    /* Extra scroll so Smart Line Art can finish sliding away, then the last slide remains. */
+    height: 200vh;
+    background: #0a0a0a;
+  }
+
+  @media (max-width: 1023px), (max-height: 980px) {
+    .protect-copy {
+      padding-bottom: 7rem;
+    }
+  }
+
+  @media (min-width: 1024px) and (min-height: 981px) {
+    .protect-copy {
+      padding-bottom: 0;
+    }
+  }
+
+  .protect-card {
+    container-type: inline-size;
+  }
+
+  .protect-card-canvas {
+    width: 810px;
+    height: 405px;
+    transform: scale(calc(100cqw / 810px));
+    transform-origin: top left;
+  }
+
+  .protect-card-right .protect-card-canvas {
+    width: 811px;
+    transform: scale(calc(100cqw / 811px));
+  }
+
+  .impact-statement {
+    /* Fallback before JS sizes the pin to the statement, 0.4vh fade-in, and 0.4vh hold. */
+    height: 180vh;
+  }
+
+  .impact-statement-pin {
+    padding-top: 136px;
+    padding-bottom: 80px;
+  }
+
+  @media (min-width: 1024px) {
+    .impact-statement-pin {
+      height: 100vh;
+      padding-top: 140px;
+      padding-bottom: 0;
+    }
+  }
+
+  .my-role-track {
+    /* 100vh panel, 40vh card pin, then extra hold before My Role slides away. */
+    height: 200vh;
+  }
+
+  .my-role-copy h2 + div {
+    margin-top: 83px;
+  }
+
+  .creative-environment h2 + div,
+  .designing-with h2 + div,
+  .feature-spotlight h2 + div,
+  .protect-copy h2 + div,
+  .smart-line-art h2 + div {
+    margin-top: 80px;
+  }
+
+  .community-card {
+    container-type: inline-size;
+  }
+
+  @media (min-width: 1024px) {
+    .community-card {
+      aspect-ratio: 1640 / 748;
+    }
+
+    .community-graphic {
+      position: absolute;
+      left: 17.0122%;
+      top: 10.6952%;
+      width: 1086px;
+      height: 588px;
+      transform: scale(calc(100cqw / 1640px));
+      transform-origin: top left;
+    }
+  }
+
+  .feature-spotlight-stage {
+    container-type: inline-size;
+  }
+
+  .gate-flags-mobile {
+    container-type: inline-size;
+    aspect-ratio: 701 / 783;
+  }
+
+  .gate-flags-canvas {
+    width: 701px;
+    height: 783px;
+    transform: scale(calc(100cqw / 701px));
+    transform-origin: top left;
+  }
+
+  @media (min-width: 1024px) {
+    .feature-spotlight-stage {
+      aspect-ratio: 1640 / 1868;
+    }
+
+    .feature-spotlight-canvas {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1640px;
+      height: 1868px;
+      transform: scale(calc(100cqw / 1640px));
+      transform-origin: top left;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .protect-copy h2 {
+      line-height: 77px;
+    }
+
+    .creative-environment h2 + div,
+    .designing-with h2 + div,
+    .feature-spotlight h2 + div,
+    .protect-copy h2 + div,
+    .smart-line-art h2 + div {
+      grid-template-columns: minmax(0, 810fr) minmax(0, 808fr);
+      gap: 20px;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .creative-environment h2 + div,
+    .designing-with h2 + div,
+    .feature-spotlight h2 + div,
+    .smart-line-art h2 + div {
+      margin-top: 40px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .designers-case .role-card-narrow .role-card-frame {
+      aspect-ratio: 441 / 310;
+    }
+  }
+
+  @media (min-width: 1024px) and (max-height: 980px) {
+    .designers-case .my-role-fit {
+      padding-top: 128px;
+    }
+
+    .designers-case .my-role-copy h2 + div {
+      margin-top: 40px;
+    }
+
+    .designers-case .my-role-cards {
+      margin-top: 20px;
+    }
+
+    .designers-case .my-role-cards {
+      padding-top: 46px;
+    }
+
+    .designers-case .role-card {
+      padding-left: 46px;
+    }
+
+    .designers-case .role-card-star {
+      left: 0;
+      top: -46px;
+      width: 96px;
+      height: 96px;
+    }
+
+    .designers-case .role-card-star p {
+      font-size: 12px;
+    }
+
+    .designers-case .role-card-frame,
+    .designers-case .role-card-narrow .role-card-frame {
+      aspect-ratio: auto;
+      height: 200px;
+      padding: 16px;
+    }
+  }
+
+  @media (min-width: 1024px) and (max-height: 800px) {
+    .impact-statement-pin {
+      padding-top: 112px;
+    }
+
+    .designers-case .my-role-fit {
+      padding-top: 128px;
+    }
+
+    .designers-case .my-role-cards {
+      margin-top: 12px;
+    }
+
+    .designers-case .role-card-frame {
+      height: 156px;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .my-role-copy h2 {
+      font-size: 36px;
+    }
+
+    .my-role-copy h3 {
+      font-size: 20px;
+    }
+
+    .my-role-copy p {
+      font-size: 16px;
+      line-height: 24px;
+    }
+
+    .my-role-copy h2 + div {
+      margin-top: 24px;
+    }
+
+    .my-role-track {
+      height: 220vh;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-handoff .hero-pin {
+      position: static;
+      opacity: 1 !important;
+    }
+
+    .hero-handoff .hero-fade {
+      opacity: 1 !important;
+    }
+
+    .hours-statement {
+      height: 100vh;
+    }
+
+    .impact-statement {
+      height: auto;
+    }
+
+    .my-role-track {
+      height: auto;
+    }
+
+    .protect-handoff .impact-hours,
+    .protect-panel {
+      position: static;
+      height: auto;
+    }
+
+    [data-my-role] {
+      margin-top: 0;
+    }
+
+    .creative-reveal {
+      margin-top: 0;
+    }
+
+    .creative-reveal .creative-environment {
+      position: static;
+    }
+
+    .creative-reveal-hold {
+      display: none;
+    }
+
+    .sla-reveal,
+    .closing-reveal {
+      margin-top: 0;
+    }
+
+    .sla-reveal .smart-line-art,
+    .closing-reveal .closing-statement {
+      position: static;
+    }
+
+    .sla-reveal-hold,
+    .closing-reveal-hold {
+      display: none;
+    }
   }
 
   ::selection {
@@ -479,6 +942,10 @@ html[data-project-move="back"] .project-copy {
   body:has(.split-stage) .site-contact-dock,
   body:has(.nike-case) .site-contact-dock {
     display: block;
+  }
+
+  body:has(.designers-case) .site-contact-dock {
+    display: none;
   }
 }
 

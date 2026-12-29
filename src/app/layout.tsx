@@ -21,7 +21,7 @@ const geistMono = Geist_Mono({
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["300", "400", "900"],
+  weight: ["300", "400", "500", "700", "800", "900"],
   style: ["normal", "italic"],
 });
 

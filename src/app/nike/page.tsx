@@ -158,7 +158,7 @@ function NikeTiles({ projects }: { projects: Project[] }) {
                 {project.title}
               </h2>
               <p className="mt-[15px] text-[16px] font-normal leading-[19px] text-gray-400">
-                {project.category} - {project.year}
+                {project.year ? `${project.category} - ${project.year}` : project.category}
               </p>
             </div>
           </div>

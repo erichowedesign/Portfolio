@@ -63,11 +63,10 @@ export default function HomePage() {
               I design thoughtful, intuitive experiences that make complexity feel simple.
             </h1>
             <p className="mt-8 max-w-[var(--copy-body)] text-[16px] font-normal leading-[29px] tracking-[0.48px] text-gray-500 dark:text-gray-400">
-              With over 10 years of experience, including eight at Nike, I bring a strong foundation in
-              visual design, a sharp eye for detail, and a passion for creating polished, purposeful
-              products. I work across the entire design process, from shaping early concepts and
-              establishing design direction to refining the details that make an experience feel just
-              right.
+              With over 10 years of experience, including eight at Nike, I bring together visual design,
+              interaction design, and systems thinking to create thoughtful, intuitive digital products.
+              My work spans the entire design process, from shaping early concepts and establishing
+              design direction to refining the smallest details of an experience.
             </p>
             </div>
           </div>

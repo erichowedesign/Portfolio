@@ -77,7 +77,7 @@ export type GalleryProject = ProjectBase & {
   /** Each row holds 1–3 images, displayed side by side. */
   gallery: ImageSlot[][];
   /** "split" is the Figma sidebar + image well. Default is the stacked layout. */
-  presentation?: "stack" | "split" | "nike-case";
+  presentation?: "stack" | "split" | "nike-case" | "designers-case";
   /** Small line above the title. Year comes after the dash, e.g. "Nike - 2018". */
   eyebrow?: string;
   /** Large title in the split sidebar. Falls back to `title`. */
@@ -212,42 +212,32 @@ const galleryDescription = [
   "A short description of the project: what it is, who it was for, and what you contributed. Two or three sentences.",
 ];
 
-const materialLibraryImage = (file: string): ImageSlot => ({
-  label: "Material Library",
-  src: `/nike/media/material-library/${file}`,
-  width: 2880,
-  height: 2048,
+const designersMedia = (file: string): ImageSlot => ({
+  label: "Designing for Designers",
+  src: `/nike/media/designing-for-designers/${file}`,
 });
 
 export const projects: Project[] = [
   {
     kind: "gallery",
     collection: "nike",
-    slug: "material-library",
-    title: "Material Library",
-    category: "Internal Platform",
-    year: "2018",
-    summary:
-      "Nike's Material Library brought an extensive collection of physical materials into a centralized digital experience.",
+    slug: "designing-for-designers",
+    title: "Designing for Designers",
+    category: "UX / Product Designer",
+    year: "",
+    summary: "Bridging creative exploration with footwear manufacturing at Nike",
     tags: [],
-    cover: materialLibraryImage("01.png"),
+    cover: designersMedia("cover.png"),
     meta: [
-      { label: "Client", value: "Nike" },
-      { label: "Year", value: "2018" },
+      { label: "Role", value: "UX / Product Designer" },
+      { label: "Platform", value: "Adobe Illustrator & InDesign" },
     ],
     description: [
-      "Nike's Material Library brought an extensive collection of physical materials into a centralized digital experience. The platform made it easier for footwear and apparel teams to discover, browse, and explore materials, while connecting material information to other tools across Nike's product creation process.",
+      "Bridging creative exploration with footwear manufacturing at Nike",
     ],
-    gallery: [
-      [materialLibraryImage("01.png")],
-      [materialLibraryImage("02.png")],
-      [materialLibraryImage("03.png")],
-      [materialLibraryImage("04.png")],
-    ],
-    presentation: "nike-case",
-    heading: "Material Library",
-    subheading: "Internal Platform",
-    eyebrow: "Nike - 2018",
+    gallery: [[designersMedia("cover.png")]],
+    presentation: "designers-case",
+    heading: "Designing for Designers",
   },
   {
     kind: "case-study",
