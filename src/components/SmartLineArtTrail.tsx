@@ -211,23 +211,24 @@ export function SmartLineArtTrail() {
       inside = false;
     };
 
-    stage.addEventListener("pointermove", onPointer);
-    stage.addEventListener("pointerdown", onPointer);
-    stage.addEventListener("pointerleave", onLeave);
+    const root = stage.parentElement ?? stage;
+    root.addEventListener("pointermove", onPointer);
+    root.addEventListener("pointerdown", onPointer);
+    root.addEventListener("pointerleave", onLeave);
     frame = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(frame);
-      stage.removeEventListener("pointermove", onPointer);
-      stage.removeEventListener("pointerdown", onPointer);
-      stage.removeEventListener("pointerleave", onLeave);
+      root.removeEventListener("pointermove", onPointer);
+      root.removeEventListener("pointerdown", onPointer);
+      root.removeEventListener("pointerleave", onLeave);
     };
   }, []);
 
   return (
     <div
       ref={stageRef}
-      className="sla-trail relative -mx-4 -mb-4 h-[min(90vw,420px)] w-[calc(100%+2rem)] overflow-visible lg:absolute lg:bottom-0 lg:left-0 lg:top-[68.778%] lg:z-[7] lg:mx-0 lg:mb-0 lg:h-auto lg:w-full"
+      className="sla-trail pointer-events-none absolute inset-0 z-[1] overflow-hidden"
       aria-hidden
     >
       {Array.from({ length: POOL_SIZE }, (_, index) => {

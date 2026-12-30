@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type { ColorSwatch, ShoeModel, ShoePart } from "@/data/smartLineArt";
 
 type Props = {
   shoe: ShoeModel;
+  embedded?: boolean;
 };
 
 type Colors = Record<string, ColorSwatch>;
@@ -25,7 +26,8 @@ const VIEW_KEY = "smart-line-art:view";
 type View = { zoom: number; x: number; y: number };
 const DEFAULT_VIEW: View = { zoom: 1, x: 0, y: 0 };
 
-export function SmartLineArtWorkspace({ shoe }: Props) {
+export function SmartLineArtWorkspace({ shoe, embedded = false }: Props) {
+  const stageRef = useRef<HTMLDivElement>(null);
   const initialColors = useMemo(
     () => Object.fromEntries(shoe.parts.map((part) => [part.id, part.color])) as Colors,
     [shoe.parts],
@@ -39,7 +41,7 @@ export function SmartLineArtWorkspace({ shoe }: Props) {
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const noticeTimer = useRef<number | undefined>(undefined);
-  const frame = useFrameFit();
+  const frame = useFrameFit(embedded, stageRef);
 
   const selected = shoe.parts.find((part) => part.id === selectedId) ?? null;
 
@@ -96,7 +98,14 @@ export function SmartLineArtWorkspace({ shoe }: Props) {
   useEffect(() => () => window.clearTimeout(noticeTimer.current), []);
 
   return (
-    <div className="prototype-stage fixed inset-0 z-[60] overflow-hidden bg-white text-[#111111] antialiased">
+    <div
+      ref={stageRef}
+      className={
+        embedded
+          ? "relative h-full w-full overflow-hidden bg-white text-[#111111] antialiased"
+          : "prototype-stage fixed inset-0 z-[60] overflow-hidden bg-white text-[#111111] antialiased"
+      }
+    >
       <div
         className="absolute left-1/2 top-1/2"
         style={{
@@ -115,6 +124,7 @@ export function SmartLineArtWorkspace({ shoe }: Props) {
           onHover={setHoveredId}
           onSelect={select}
           stageWidth={frame?.width ?? FRAME.width}
+          embedded={embedded}
         />
 
         <svg
@@ -156,17 +166,27 @@ export function SmartLineArtWorkspace({ shoe }: Props) {
 }
 
 /** Scales the frame to fit, then widens it to the window so the side panels stay on the edges. */
-function useFrameFit() {
+function useFrameFit(embedded: boolean, stageRef: RefObject<HTMLDivElement | null>) {
   const [fit, setFit] = useState<{ scale: number; width: number } | null>(null);
   useLayoutEffect(() => {
     const update = () => {
-      const scale = Math.min(window.innerWidth / FRAME.width, window.innerHeight / FRAME.height);
-      setFit({ scale, width: window.innerWidth / scale });
+      const stage = stageRef.current;
+      const width = embedded && stage ? stage.clientWidth : window.innerWidth;
+      const height = embedded && stage ? stage.clientHeight : window.innerHeight;
+      if (width <= 0 || height <= 0) return;
+      const scale = Math.min(width / FRAME.width, height / FRAME.height);
+      setFit({ scale, width: width / scale });
     };
     update();
     window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, []);
+    const stage = stageRef.current;
+    const observer = embedded && stage ? new ResizeObserver(update) : null;
+    if (stage && observer) observer.observe(stage);
+    return () => {
+      window.removeEventListener("resize", update);
+      observer?.disconnect();
+    };
+  }, [embedded, stageRef]);
   return fit;
 }
 
@@ -387,6 +407,7 @@ function Canvas({
   onHover,
   onSelect,
   stageWidth,
+  embedded,
 }: {
   shoe: ShoeModel;
   colors: Colors;
@@ -395,6 +416,7 @@ function Canvas({
   onHover: (id: string | null) => void;
   onSelect: (id: string | null) => void;
   stageWidth: number;
+  embedded: boolean;
 }) {
   const [view, setView] = useState<View>(DEFAULT_VIEW);
   const { zoom } = view;
@@ -424,10 +446,12 @@ function Canvas({
     const el = clipRef.current;
     if (!el) return;
     const onWheel = (event: WheelEvent) => {
+      const zooming = event.ctrlKey || event.metaKey;
+      if (embedded && !zooming) return;
       event.preventDefault();
       const rect = el.getBoundingClientRect();
       const frameScale = rect.width / el.offsetWidth;
-      if (event.ctrlKey || event.metaKey) {
+      if (zooming) {
         const mx = (event.clientX - rect.left) / frameScale - shoeCenter.x;
         const my = (event.clientY - rect.top) / frameScale - shoeCenter.y;
         setView((current) => {
@@ -445,7 +469,7 @@ function Canvas({
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [shoeCenter.x, shoeCenter.y]);
+  }, [embedded, shoeCenter.x, shoeCenter.y]);
 
   useEffect(() => {
     const svg = svgRef.current;
