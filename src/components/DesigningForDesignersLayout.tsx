@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { siteConfig, type GalleryProject } from "@/data/projects";
+import type { ShoeModel } from "@/data/smartLineArt";
 import { SmartLineArtTrail } from "@/components/SmartLineArtTrail";
+import { SmartLineArtWorkspace } from "@/components/SmartLineArtWorkspace";
 
 const PROJECT = "designing-for-designers";
 
@@ -19,7 +21,7 @@ function media(file: string) {
   return `/nike/media/${PROJECT}/${file}`;
 }
 
-export function DesigningForDesignersLayout({ project }: { project: GalleryProject }) {
+export function DesigningForDesignersLayout({ project, shoe }: { project: GalleryProject; shoe: ShoeModel }) {
   const rootRef = useRef<HTMLElement>(null);
   const [pageBg, setPageBg] = useState("rgb(10, 10, 10)");
   const [pageFg, setPageFg] = useState("rgb(255, 255, 255)");
@@ -311,7 +313,7 @@ export function DesigningForDesignersLayout({ project }: { project: GalleryProje
       <ImpactSection project={project} />
 
       <div className="sla-reveal relative">
-        <SmartLineArtSection />
+        <SmartLineArtSection shoe={shoe} />
         <div className="sla-reveal-hold" aria-hidden />
       </div>
 
@@ -429,7 +431,7 @@ function HeroHandoff({ pageMuted }: { pageMuted: string }) {
               Footwear designers worked in Adobe, while Nike relied on structured product data to manufacture shoes. Connecting the two meant managing hundreds of files, following strict naming conventions and manually uploading artwork across multiple seasons.
             </p>
           </div>
-          <div data-challenge-images className="mt-12 grid gap-5 lg:mt-[140px] lg:grid-cols-2 lg:gap-[19px]">
+          <div className="mt-12 grid gap-5 lg:mt-[140px] lg:grid-cols-2 lg:gap-[19px]">
             <img
               src={media("challenge-illustrator.png")}
               alt=""
@@ -514,17 +516,16 @@ function HoursModels() {
 function ImpactSection({ project }: { project: GalleryProject }) {
   const sectionRef = useRef<HTMLElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const section = sectionRef.current;
     const sticky = stickyRef.current;
-    const content = contentRef.current;
-    if (!section || !sticky || !content) return;
+    if (!section || !sticky) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion) {
-      content.style.opacity = "1";
+      setVisible(true);
       return;
     }
 
@@ -536,20 +537,13 @@ function ImpactSection({ project }: { project: GalleryProject }) {
       if (!spotlight) return;
 
       const vh = window.innerHeight;
-      const fadeInDistance = vh * 0.4;
-      const holdDistance = vh * 0.4;
+      const holdDistance = vh * 0.8;
       const stickyHeight = sticky.offsetHeight;
-      section.style.height = `${stickyHeight + fadeInDistance + holdDistance}px`;
+      section.style.height = `${stickyHeight + holdDistance}px`;
       sticky.style.top = "0px";
 
-      const spotlightBottom = spotlight.getBoundingClientRect().bottom;
-
-      let opacity = 0;
-      if (spotlightBottom <= 0) {
-        opacity = Math.min(1, -spotlightBottom / fadeInDistance);
-      }
-
-      content.style.opacity = opacity.toFixed(3);
+      const nextVisible = spotlight.getBoundingClientRect().bottom <= 0;
+      setVisible((current) => (current === nextVisible ? current : nextVisible));
     };
 
     const onScroll = () => {
@@ -574,7 +568,10 @@ function ImpactSection({ project }: { project: GalleryProject }) {
           ref={stickyRef}
           className="impact-statement-pin designers-frame sticky top-0 mx-auto flex min-h-screen flex-col motion-reduce:static"
         >
-          <div ref={contentRef} className="flex w-full flex-1 flex-col" style={{ opacity: 0 }}>
+          <div
+            className="flex w-full flex-1 flex-col transition-opacity duration-500 ease-out motion-reduce:transition-none"
+            style={{ opacity: visible ? 1 : 0 }}
+          >
             <div className="grid w-full max-w-[1501px] gap-6 lg:grid-cols-[minmax(0,560fr)_minmax(0,941fr)] lg:items-start lg:gap-0">
               <h2 className="text-[clamp(24px,1.67vw,32px)] font-light leading-[1.22] text-[#0a0a0a] lg:pt-[17px]">
                 The Impact
@@ -756,58 +753,10 @@ function GateMarks({ lefts }: { lefts: number[] }) {
 }
 
 function HoursStatement() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    const content = contentRef.current;
-    if (!section || !content) return;
-
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion) {
-      content.style.opacity = "1";
-      return;
-    }
-
-    let frame = 0;
-
-    const update = () => {
-      frame = 0;
-      const images = document.querySelector<HTMLElement>("[data-challenge-images]");
-      if (!images) return;
-
-      const vh = window.innerHeight;
-      const imagesBottom = images.getBoundingClientRect().bottom;
-      const fadeInDistance = vh * 0.4;
-
-      let opacity = 0;
-      if (imagesBottom <= 0) {
-        opacity = Math.min(1, -imagesBottom / fadeInDistance);
-      }
-
-      content.style.opacity = opacity.toFixed(3);
-    };
-
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
-
   return (
-    <section ref={sectionRef} data-tone="volt" className="hours-statement relative bg-[#cfff5e] text-[#0a0a0a]">
+    <section data-tone="volt" className="hours-statement relative bg-[#cfff5e] text-[#0a0a0a]">
       <div className="hours-pin designers-frame sticky top-0 mx-auto flex h-screen items-center justify-center bg-[#cfff5e]">
-        <div ref={contentRef} className="w-full max-w-[1368px]" style={{ opacity: 0 }}>
+        <div className="w-full max-w-[1368px]">
           <h2 className="text-left text-[clamp(28px,3.33vw,64px)] font-bold leading-[1.25]">
             Hours spent managing files instead
             <br />
@@ -1545,7 +1494,7 @@ function CommunityPerson({
   );
 }
 
-function SmartLineArtSection() {
+function SmartLineArtSection({ shoe }: { shoe: ShoeModel }) {
   return (
     <section
       data-tone="black"
@@ -1571,13 +1520,13 @@ function SmartLineArtSection() {
             </div>
           </div>
         </div>
-        <SmartLineArtGraphic />
+        <SmartLineArtGraphic shoe={shoe} />
       </div>
     </section>
   );
 }
 
-function SmartLineArtGraphic() {
+function SmartLineArtGraphic({ shoe }: { shoe: ShoeModel }) {
   const boxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -1665,7 +1614,7 @@ function SmartLineArtGraphic() {
   return (
     <div
       ref={boxRef}
-      className="smart-line-art-graphic relative mt-16 flex flex-col gap-4 overflow-hidden rounded-[25px] bg-[#cfff5e] p-4 lg:mt-[140px] lg:block lg:aspect-[1640/2700] lg:p-0"
+      className="smart-line-art-graphic relative mt-16 flex flex-col gap-4 overflow-hidden rounded-[25px] bg-[#cfff5e] p-4 lg:mt-[140px] lg:block lg:aspect-[1640/1997] lg:p-0"
     >
       <div className="grid grid-cols-2 gap-3 lg:contents">
         <SmartLineArtCard
@@ -1673,28 +1622,28 @@ function SmartLineArtGraphic() {
           alt="Air Max 95 line art"
           depth={1.35}
           radiusClassName="rounded-[10px]"
-          className="lg:absolute lg:left-[8.537%] lg:top-[11.037%] lg:z-[1] lg:h-[10.074%] lg:w-[16.585%]"
+          className="lg:absolute lg:left-[8.537%] lg:top-[14.922%] lg:z-[1] lg:h-[13.620%] lg:w-[16.585%]"
         />
         <SmartLineArtCard
           file="sla-airmaxplus.png"
           alt="Air Max Plus line art"
           depth={1.45}
           radiusClassName="rounded-[10px]"
-          className="lg:absolute lg:left-[8.537%] lg:top-[22.963%] lg:z-[2] lg:h-[10.074%] lg:w-[16.585%]"
+          className="lg:absolute lg:left-[8.537%] lg:top-[31.047%] lg:z-[2] lg:h-[13.620%] lg:w-[16.585%]"
         />
         <SmartLineArtCard
           file="sla-airmax97.png"
           alt="Air Max 97 line art"
           depth={1.15}
           radiusClassName="rounded-[10px]"
-          className="lg:absolute lg:left-[21.341%] lg:top-[5.185%] lg:z-[3] lg:h-[10.074%] lg:w-[16.585%]"
+          className="lg:absolute lg:left-[21.341%] lg:top-[7.011%] lg:z-[3] lg:h-[13.620%] lg:w-[16.585%]"
         />
         <SmartLineArtCard
           file="sla-airmax90.png"
           alt="Air Max 90 line art"
           depth={1.25}
           radiusClassName="rounded-[10px]"
-          className="lg:absolute lg:left-[21.402%] lg:top-[17.852%] lg:z-[4] lg:h-[10.074%] lg:w-[16.585%]"
+          className="lg:absolute lg:left-[21.402%] lg:top-[24.136%] lg:z-[4] lg:h-[13.620%] lg:w-[16.585%]"
         />
       </div>
       <SmartLineArtCard
@@ -1702,10 +1651,10 @@ function SmartLineArtGraphic() {
         alt="Air Max 270 React line art with labeled parts"
         depth={0.55}
         radiusClassName="rounded-[6px]"
-        className="lg:absolute lg:left-[40.610%] lg:top-[8.667%] lg:z-[5] lg:h-[20.889%] lg:w-[51.098%]"
+        className="lg:absolute lg:left-[40.610%] lg:top-[11.718%] lg:z-[5] lg:h-[28.242%] lg:w-[51.098%]"
       />
       <div
-        className="relative lg:absolute lg:left-[8.537%] lg:top-[38.222%] lg:z-[6] lg:h-[30.556%] lg:w-[83.171%]"
+        className="relative lg:absolute lg:left-[8.537%] lg:top-[51.678%] lg:z-[6] lg:h-[41.312%] lg:w-[83.171%]"
         style={{ filter: "drop-shadow(8px 8px 40px rgba(0, 0, 0, 0.25))" }}
       >
         <div className="flex h-full flex-col overflow-hidden rounded-[20px]">
@@ -1715,20 +1664,10 @@ function SmartLineArtGraphic() {
             <img src={media("dot-green-lg.svg")} alt="" width={20} height={20} className="h-[14px] w-[14px] lg:h-[20px] lg:w-[20px]" />
           </div>
           <div className="relative aspect-[1364/767] overflow-hidden bg-white lg:aspect-auto lg:min-h-0 lg:flex-1">
-            <video
-              className="absolute inset-0 h-full w-full object-cover"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-            >
-              <source src={media("sla-prototype.mp4")} type="video/mp4" />
-            </video>
+            <SmartLineArtWorkspace shoe={shoe} embedded />
           </div>
         </div>
       </div>
-      <SmartLineArtTrail />
     </div>
   );
 }
@@ -1762,9 +1701,10 @@ function ClosingSection() {
     <section
       data-tone="black"
       data-closing
-      className="closing-statement flex min-h-screen items-center justify-center bg-[#0a0a0a] px-6 py-24"
+      className="closing-statement relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0a0a0a] px-6 py-24"
     >
-      <div className="flex w-full max-w-[641px] flex-col items-center text-center">
+      <SmartLineArtTrail />
+      <div className="relative z-[2] flex w-full max-w-[641px] flex-col items-center text-center">
         <img src={media("swoosh.svg")} alt="" width={219} height={75} className="h-[75px] w-[219px]" />
         <h2 className="mt-[52px] text-[clamp(36px,4.2vw,64px)] font-extrabold leading-[1.203] text-white">
           More Time to Create

@@ -180,7 +180,11 @@
   }
 
   .hours-statement {
+    /* Sit under the last screen of Challenge so that panel can slide away
+       while the hours graphic and text stay pinned. */
+    z-index: 1;
     height: 310vh;
+    margin-top: -100vh;
   }
 
   .my-role-handoff .hours-pin {
@@ -249,7 +253,7 @@
 
   @media (min-width: 1024px) and (min-height: 981px) {
     .protect-panel {
-      height: 100vh;
+      min-height: calc(100vh + 140px);
     }
   }
 
@@ -294,13 +298,13 @@
 
   @media (max-width: 1023px), (max-height: 980px) {
     .protect-copy {
-      padding-bottom: 7rem;
+      padding-bottom: 10rem;
     }
   }
 
   @media (min-width: 1024px) and (min-height: 981px) {
     .protect-copy {
-      padding-bottom: 0;
+      padding-bottom: 140px;
     }
   }
 
@@ -321,7 +325,7 @@
   }
 
   .impact-statement {
-    /* Fallback before JS sizes the pin to the statement, 0.4vh fade-in, and 0.4vh hold. */
+    /* Fallback before JS sizes the pin to the statement and the hold after it fades in. */
     height: 180vh;
   }
 
@@ -529,6 +533,7 @@
 
     .hours-statement {
       height: 100vh;
+      margin-top: 0;
     }
 
     .impact-statement {
