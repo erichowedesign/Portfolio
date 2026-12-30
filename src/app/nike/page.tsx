@@ -147,13 +147,35 @@ function ThemePhoto({ src }: { src: string }) {
   );
 }
 
+function DesignersTileCover({ src }: { src: string }) {
+  return (
+    <div className="relative aspect-[402/227] w-full overflow-hidden bg-white">
+      <img src={src} alt="" className="absolute left-0 top-[-8px] h-[calc(100%+8px)] w-full object-cover" />
+      <video
+        className="pointer-events-none absolute left-0 top-[-8px] h-[calc(100%+8px)] w-full object-cover"
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        poster={src}
+        aria-hidden
+      >
+        <source src="/nike/media/designing-for-designers/sla-prototype.mp4" type="video/mp4" />
+      </video>
+    </div>
+  );
+}
+
 function NikeTiles({ projects }: { projects: Project[] }) {
   return (
     <div className="grid grid-cols-1 gap-6">
       {projects.map((project) => (
         <Link key={project.slug} href={projectHref(project)} className="tile-glow block rounded-[10px]">
           <div className="overflow-hidden rounded-[10px] bg-gray-50 dark:bg-gray-900">
-            {project.cover.src ? (
+            {project.slug === "designing-for-designers" && project.cover.src ? (
+              <DesignersTileCover src={project.cover.src} />
+            ) : project.cover.src ? (
               <ThemePhoto src={project.cover.src} />
             ) : (
               <div className="aspect-[402/227] w-full bg-gray-200 dark:bg-gray-800" />

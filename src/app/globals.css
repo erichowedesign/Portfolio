@@ -204,8 +204,8 @@
   }
 
   .creative-reveal-hold {
-    /* 100vh while My Role slides away, then extra hold before Creative scrolls. */
-    height: 160vh;
+    /* Matches My Role height so Designing releases as soon as My Role leaves. */
+    height: 100vh;
     background: #0a0a0a;
   }
 
@@ -339,8 +339,7 @@
   }
 
   .my-role-track {
-    /* 100vh panel, 40vh card pin, then extra hold before My Role slides away. */
-    height: 200vh;
+    min-height: 100vh;
   }
 
   .my-role-copy h2 + div {
@@ -514,7 +513,7 @@
     }
 
     .my-role-track {
-      height: 220vh;
+      min-height: 100vh;
     }
   }
 
@@ -537,7 +536,7 @@
     }
 
     .my-role-track {
-      height: auto;
+      min-height: 0;
     }
 
     .protect-handoff .impact-hours,
@@ -556,6 +555,7 @@
 
     .creative-reveal .creative-environment {
       position: static;
+      min-height: 0;
     }
 
     .creative-reveal-hold {
@@ -1058,6 +1058,13 @@ html:not(.dark):has(.home-stage) body {
 .dark .btn-glow:focus-visible {
   color: #fff;
   background-color: #111;
+}
+
+/* Case study footer color follows the section tone, including on hover. */
+.dark .designers-case [data-case-footer] .btn-glow:hover,
+.dark .designers-case [data-case-footer] .btn-glow:focus-visible {
+  color: inherit;
+  background-color: transparent;
 }
 
 .tile-glow {

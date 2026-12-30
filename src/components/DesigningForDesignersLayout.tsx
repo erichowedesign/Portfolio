@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { siteConfig, type GalleryProject } from "@/data/projects";
+import { SmartLineArtTrail } from "@/components/SmartLineArtTrail";
 
 const PROJECT = "designing-for-designers";
 
@@ -80,24 +81,22 @@ export function DesigningForDesignersLayout({ project }: { project: GalleryProje
       }
 
       const myRole = root.querySelector<HTMLElement>("[data-my-role]");
-      const myRoleSticky = root.querySelector<HTMLElement>("[data-my-role-sticky]");
       const creative = root.querySelector<HTMLElement>("[data-creative-environment]");
       const protectPanel = root.querySelector<HTMLElement>("[data-protect-panel]");
       const smartLineArt = root.querySelector<HTMLElement>("[data-smart-line-art]");
       const closing = root.querySelector<HTMLElement>("[data-closing]");
       const challenge = root.querySelector<HTMLElement>("[data-challenge]");
       const myRoleRect = myRole?.getBoundingClientRect();
-      const stickyRect = myRoleSticky?.getBoundingClientRect();
       const creativeRect = creative?.getBoundingClientRect();
       const protectRect = protectPanel?.getBoundingClientRect();
       const smartLineArtRect = smartLineArt?.getBoundingClientRect();
       const closingRect = closing?.getBoundingClientRect();
       const challengeRect = challenge?.getBoundingClientRect();
-      // Creative sits under My Role, so keep the page white until that panel
-      // has almost left, then cut to black with no ease.
-      if (stickyRect && creativeRect && stickyRect.bottom <= 120 && creativeRect.bottom > 120) {
+      // Keep the page white while My Role is on screen, then cut to black
+      // once that panel has almost left.
+      if (myRoleRect && creativeRect && myRoleRect.bottom <= 120 && creativeRect.bottom > 120) {
         tone = "black";
-      } else if (myRoleRect && myRoleRect.top <= 120 && (stickyRect?.bottom ?? 0) > 120) {
+      } else if (myRoleRect && myRoleRect.top <= 120 && myRoleRect.bottom > 120) {
         tone = "white";
       }
 
@@ -113,7 +112,7 @@ export function DesigningForDesignersLayout({ project }: { project: GalleryProje
       }
 
       const roleHandoff = Boolean(
-        myRoleRect && stickyRect && myRoleRect.top <= 120 && stickyRect.bottom > 120,
+        myRoleRect && myRoleRect.top <= 120 && myRoleRect.bottom > 120,
       );
       const creativeHandoff = Boolean(
         myRoleRect &&
@@ -180,14 +179,37 @@ export function DesigningForDesignersLayout({ project }: { project: GalleryProje
       frame = requestAnimationFrame(followPage);
     };
 
+    const syncCreativePin = () => {
+      const myRole = root.querySelector<HTMLElement>("[data-my-role]");
+      const reveal = root.querySelector<HTMLElement>(".creative-reveal");
+      const hold = root.querySelector<HTMLElement>(".creative-reveal-hold");
+      if (!myRole || !reveal || !hold) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        reveal.style.marginTop = "";
+        hold.style.height = "";
+        return;
+      }
+      // Keep Designing pinned under My Role, then release as soon as My Role leaves.
+      const roleHeight = myRole.offsetHeight;
+      reveal.style.marginTop = `${-roleHeight}px`;
+      hold.style.height = `${roleHeight}px`;
+    };
+
     update();
+    syncCreativePin();
     frame = requestAnimationFrame(followPage);
+    const myRole = root.querySelector<HTMLElement>("[data-my-role]");
+    const roleObserver = myRole ? new ResizeObserver(syncCreativePin) : null;
+    if (myRole && roleObserver) roleObserver.observe(myRole);
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
+    window.addEventListener("resize", syncCreativePin);
     return () => {
       cancelAnimationFrame(frame);
+      roleObserver?.disconnect();
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
+      window.removeEventListener("resize", syncCreativePin);
       html.style.backgroundColor = previousHtml;
       body.style.backgroundColor = previousBody;
       html.style.transition = previousHtmlTransition;
@@ -250,7 +272,7 @@ export function DesigningForDesignersLayout({ project }: { project: GalleryProje
           data-creative-environment
           className="creative-environment bg-[#0a0a0a] text-white"
         >
-          <div className="designers-frame mx-auto pt-28 pb-16 lg:pt-[260px] lg:pb-[100px]">
+          <div className="designers-frame mx-auto pt-[310px] pb-16 lg:pt-[500px] lg:pb-[100px]">
             <SectionCopy
               title="Designing for the Creative Environment"
               heading="Native by design"
@@ -384,8 +406,10 @@ function HeroHandoff({ pageMuted }: { pageMuted: string }) {
                 </dl>
               </div>
             </div>
-            <div className="lg:col-span-8 lg:flex lg:justify-end">
-              <ShoeGrid />
+            <div className="lg:col-span-8 lg:flex lg:justify-end lg:pt-[4.51vw]">
+              <div className="w-full lg:w-[min(100%,49.32vw)] lg:translate-x-[clamp(20px,2.8vw,52px)]">
+                <HeroPrototype />
+              </div>
             </div>
           </div>
         </div>
@@ -805,222 +829,23 @@ const ROLE_CARDS = [
 ] as const;
 
 function MyRoleSection() {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
-
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion) {
-      cardRefs.current.forEach((card) => {
-        if (card) card.style.opacity = "1";
-      });
-      return;
-    }
-
-    const title = track.querySelector<HTMLElement>(".my-role-copy h2");
-    const fit = track.querySelector<HTMLElement>(".my-role-fit");
-    if (!title || !fit) return;
-
-    const fadeMs = 420;
-    const staggerMs = 220;
-    let frame = 0;
-    let animationFrame = 0;
-    let direction: "in" | "out" | null = null;
-    let animationStart = 0;
-    let fromOpacity = [0, 0, 0];
-
-    const readOpacity = () =>
-      cardRefs.current.map((card) => (card ? Number(card.style.opacity || 0) : 0));
-
-    const writeOpacity = (values: number[]) => {
-      values.forEach((value, index) => {
-        const card = cardRefs.current[index];
-        if (card) card.style.opacity = Math.min(1, Math.max(0, value)).toFixed(3);
-      });
-    };
-
-    const pinTop = () => parseFloat(getComputedStyle(fit).paddingTop) || 0;
-
-    const headerReachedPin = () => title.getBoundingClientRect().top <= pinTop() + 1;
-
-    const stopAnimation = () => {
-      if (animationFrame) cancelAnimationFrame(animationFrame);
-      animationFrame = 0;
-      direction = null;
-    };
-
-    const tick = (now: number) => {
-      const elapsed = now - animationStart;
-      const mobile = window.innerWidth < 1024;
-      const next = [0, 0, 0];
-
-      if (direction === "in") {
-        if (mobile) {
-          // One card at a time under the pinned text, played as a single sequence.
-          const slot = fadeMs + 280;
-          for (let index = 0; index < 3; index += 1) {
-            const start = index * slot;
-            const fadeInEnd = start + fadeMs;
-            const holdEnd = index === 2 ? Number.POSITIVE_INFINITY : fadeInEnd + 280;
-            const fadeOutEnd = holdEnd + fadeMs;
-            if (elapsed <= start) next[index] = 0;
-            else if (elapsed < fadeInEnd) next[index] = (elapsed - start) / fadeMs;
-            else if (elapsed <= holdEnd) next[index] = 1;
-            else if (elapsed < fadeOutEnd) next[index] = 1 - (elapsed - holdEnd) / fadeMs;
-            else next[index] = 0;
-          }
-        } else {
-          for (let index = 0; index < 3; index += 1) {
-            const start = index * staggerMs;
-            next[index] = Math.min(1, Math.max(0, (elapsed - start) / fadeMs));
-          }
-        }
-      } else if (direction === "out") {
-        if (mobile) {
-          const visible = fromOpacity.findIndex((value) => value > 0.01);
-          const fade = Math.min(1, elapsed / fadeMs);
-          next.fill(0);
-          if (visible >= 0) next[visible] = fromOpacity[visible] * (1 - fade);
-        } else {
-          for (let index = 0; index < 3; index += 1) {
-            const start = (2 - index) * staggerMs;
-            const faded = Math.min(1, Math.max(0, (elapsed - start) / fadeMs));
-            next[index] = fromOpacity[index] * (1 - faded);
-          }
-        }
-      }
-
-      writeOpacity(next);
-
-      const desktopDone =
-        direction === "in"
-          ? elapsed >= staggerMs * 2 + fadeMs
-          : elapsed >= staggerMs * 2 + fadeMs;
-      const mobileDone =
-        direction === "in" ? elapsed >= (fadeMs + 280) * 2 + fadeMs : elapsed >= fadeMs;
-      const done = window.innerWidth < 1024 ? mobileDone : desktopDone;
-
-      if (!done) {
-        animationFrame = requestAnimationFrame(tick);
-        return;
-      }
-
-      if (direction === "in") writeOpacity(window.innerWidth < 1024 ? [0, 0, 1] : [1, 1, 1]);
-      else writeOpacity([0, 0, 0]);
-      stopAnimation();
-    };
-
-    const play = (nextDirection: "in" | "out") => {
-      if (direction === nextDirection) return;
-      fromOpacity = readOpacity();
-      direction = nextDirection;
-      animationStart = performance.now();
-      if (animationFrame) cancelAnimationFrame(animationFrame);
-      animationFrame = requestAnimationFrame(tick);
-    };
-
-    const update = () => {
-      frame = 0;
-      const reached = headerReachedPin();
-      const opacities = readOpacity();
-      const anyVisible = opacities.some((value) => value > 0.01);
-      const allVisible = opacities.every((value) => value > 0.99);
-      const mobileSettled = opacities[2] > 0.99 && opacities[0] < 0.01 && opacities[1] < 0.01;
-
-      if (reached) {
-        if (window.innerWidth < 1024) {
-          if (!mobileSettled && direction !== "in") play("in");
-        } else if (!allVisible && direction !== "in") {
-          play("in");
-        }
-      } else if (anyVisible && direction !== "out") {
-        play("out");
-      }
-    };
-
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
-      stopAnimation();
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
-
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-
-    const sticky = track.querySelector<HTMLElement>("[data-my-role-sticky]");
-    const fills = [...track.querySelectorAll<HTMLElement>("[data-my-role-corner-fill]")];
-    if (!sticky || !fills.length) return;
-
-    const updateFill = () => {
-      const rect = sticky.getBoundingClientRect();
-      const pinned = rect.top <= 1 && rect.bottom >= window.innerHeight - 1;
-      fills.forEach((fill) => {
-        fill.style.opacity = pinned ? "1" : "0";
-      });
-    };
-
-    updateFill();
-    window.addEventListener("scroll", updateFill, { passive: true });
-    window.addEventListener("resize", updateFill);
-    return () => {
-      window.removeEventListener("scroll", updateFill);
-      window.removeEventListener("resize", updateFill);
-    };
-  }, []);
-
   return (
     <section data-tone="white" data-my-role className="relative z-20 -mt-[100vh] text-[#0a0a0a]">
-      <div ref={trackRef} className="my-role-track relative">
-        <div
-          data-my-role-corner-fill
-          aria-hidden
-          className="pointer-events-none fixed inset-x-0 top-0 z-[1] h-5 bg-white opacity-0 motion-reduce:hidden"
-        />
-        <div
-          data-my-role-corner-fill
-          aria-hidden
-          className="pointer-events-none fixed inset-x-0 bottom-0 z-[1] h-5 bg-white opacity-0 motion-reduce:hidden"
-        />
-        <div
-          data-my-role-sticky
-          className="sticky top-0 z-[2] flex h-screen items-start overflow-hidden rounded-[20px] bg-white motion-reduce:static motion-reduce:h-auto motion-reduce:overflow-visible motion-reduce:rounded-none"
-        >
-          <div className="my-role-fit designers-frame mx-auto w-full pt-[120px] pb-32 lg:pt-[140px] lg:pb-[160px]">
-            <div className="my-role-copy">
-              <SectionCopy
-                title="My Role"
-                heading="From MVP to Future Product Vision"
-                body="I joined the project in its earliest stages, establishing the visual and interactive experience across Adobe Illustrator and InDesign. Over the next few years, my role evolved from designing the core product to improving workflows, delivering new functionality and exploring future opportunities for automation."
-              />
-            </div>
-            <div className="my-role-cards mt-2 grid items-start gap-8 pt-[46px] motion-reduce:grid-cols-1 lg:mt-[32px] lg:grid-cols-[512fr_512fr_441fr] lg:gap-[clamp(24px,4.6vw,88px)] lg:pt-[70px]">
-              {ROLE_CARDS.map((card, index) => (
-                <div
-                  key={card.file}
-                  ref={(node) => {
-                    cardRefs.current[index] = node;
-                  }}
-                  className="motion-safe:col-start-1 motion-safe:row-start-1 lg:col-auto lg:row-auto"
-                  style={{ opacity: 0 }}
-                >
-                  <RoleCard file={card.file} label={card.label} narrow={card.narrow} crop={card.crop} />
-                </div>
-              ))}
-            </div>
+      <div className="my-role-track relative min-h-screen overflow-hidden rounded-[20px] bg-white">
+        <div className="my-role-fit designers-frame mx-auto w-full pt-[120px] pb-32 lg:pt-[140px] lg:pb-[160px]">
+          <div className="my-role-copy">
+            <SectionCopy
+              title="My Role"
+              heading="From MVP to Future Product Vision"
+              body="I joined the project in its earliest stages, establishing the visual and interactive experience across Adobe Illustrator and InDesign. Over the next few years, my role evolved from designing the core product to improving workflows, delivering new functionality and exploring future opportunities for automation."
+            />
+          </div>
+          <div className="my-role-cards mt-2 grid grid-cols-1 items-start gap-8 pt-[46px] lg:mt-[32px] lg:grid-cols-[512fr_512fr_441fr] lg:gap-[clamp(24px,4.6vw,88px)] lg:pt-[70px]">
+            {ROLE_CARDS.map((card) => (
+              <div key={card.file}>
+                <RoleCard file={card.file} label={card.label} narrow={card.narrow} crop={card.crop} />
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -1050,131 +875,29 @@ function SectionCopy({
   );
 }
 
-function ShoeGrid() {
+function HeroPrototype() {
   return (
-    <div className="relative mx-auto aspect-[993/856] w-full max-w-[993px] lg:mx-0">
-      <ShoeCard className="left-0 top-0">
-        <img
-          src={media("hero-tl.png")}
-          alt=""
-          className="absolute object-cover"
-          style={{ left: "9.926%", top: "28.309%", width: "80.882%", height: "51.103%" }}
-        />
-        <img
-          src={media("hero-mask-tl.svg")}
-          alt=""
-          width={135}
-          height={90}
-          className="absolute"
-          style={{ left: "42.279%", top: "23.897%", width: "49.632%", height: "33.088%" }}
-        />
-      </ShoeCard>
-
-      <ShoeCard className="left-[29.406%] top-0">
-        <div className="absolute left-0 top-[19.485%] h-[72.059%] w-full overflow-hidden">
-          <img
-            src={media("hero-tm.png")}
-            alt=""
-            className="absolute max-w-none"
-            style={{ left: "-9.3%", top: "-5.71%", width: "118.12%", height: "109.28%" }}
-          />
+    <div style={{ filter: "drop-shadow(8px 8px 40px rgba(0, 0, 0, 0.25))" }}>
+      <div className="flex aspect-[505/306] w-full flex-col overflow-hidden rounded-[16px] bg-[#37383f] lg:rounded-[20px]">
+        <div className="flex h-[7.19%] shrink-0 items-center gap-2 px-[3.2%] lg:gap-3">
+          <img src={media("dot-red-lg.svg")} alt="" width={20} height={20} className="h-[10px] w-[10px] lg:h-[14px] lg:w-[14px]" />
+          <img src={media("dot-yellow-lg.svg")} alt="" width={20} height={20} className="h-[10px] w-[10px] lg:h-[14px] lg:w-[14px]" />
+          <img src={media("dot-green-lg.svg")} alt="" width={20} height={20} className="h-[10px] w-[10px] lg:h-[14px] lg:w-[14px]" />
         </div>
-      </ShoeCard>
-
-      <ShoeCard className="left-[58.812%] top-0">
-        <img
-          src={media("hero-tr.png")}
-          alt=""
-          className="absolute object-cover"
-          style={{ left: "3.309%", top: "15.809%", width: "96.820%", height: "74.632%" }}
-        />
-        <span className="absolute bg-white" style={{ left: "11.780%", top: "30.735%", width: "19.364%", height: "4.841%" }} />
-        <span className="absolute bg-white" style={{ left: "7.343%", top: "81.566%", width: "84.718%", height: "4.841%" }} />
-        <img
-          src={media("hero-mask-tr.svg")}
-          alt=""
-          width={129.325}
-          height={93.2703}
-          className="absolute"
-          style={{ left: "50.309%", top: "23.474%", width: "47.546%", height: "34.290%" }}
-        />
-      </ShoeCard>
-
-      <ShoeCard className="left-[13.696%] top-[34.112%]">
-        <img
-          src={media("hero-ml.png")}
-          alt=""
-          className="absolute object-cover"
-          style={{ left: "1.471%", top: "16.912%", width: "93.750%", height: "72.917%" }}
-        />
-      </ShoeCard>
-
-      <ShoeCard className="left-[43.102%] top-[34.112%]">
-        <img
-          src={media("hero-mc.png")}
-          alt=""
-          className="absolute max-w-none"
-          style={{ left: "5.52%", top: "26.47%", width: "87.69%", height: "58.51%" }}
-        />
-      </ShoeCard>
-
-      <ShoeCard className="left-[72.608%] top-[34.112%]">
-        <div className="absolute left-[0.368%] top-0 h-full w-[99.265%] overflow-hidden rounded-[10px]">
-          <img
-            src={media("hero-mr.png")}
-            alt=""
-            className="absolute max-w-none"
-            style={{ left: "-0.46%", top: "19.12%", width: "100%", height: "66.18%" }}
-          />
+        <div className="relative min-h-0 flex-1 bg-white">
+          <video
+            className="absolute inset-0 h-full w-full object-cover"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-hidden
+          >
+            <source src={media("sla-prototype.mp4")} type="video/mp4" />
+          </video>
         </div>
-      </ShoeCard>
-
-      <ShoeCard className="left-0 top-[68.224%] shadow-[4px_4px_6px_rgba(0,0,0,0.1)]">
-        <img
-          src={media("hero-bl.png")}
-          alt=""
-          className="absolute object-cover"
-          style={{ left: "7.721%", top: "12.132%", width: "84.191%", height: "77.574%" }}
-        />
-      </ShoeCard>
-
-      <ShoeCard className="left-[29.406%] top-[68.224%]">
-        <img
-          src={media("hero-bm.png")}
-          alt=""
-          className="absolute object-cover"
-          style={{ left: "1.103%", top: "15.809%", width: "96.691%", height: "74.716%" }}
-        />
-        <img
-          src={media("hero-mask-bm.svg")}
-          alt=""
-          width={128.085}
-          height={108.134}
-          className="absolute"
-          style={{ left: "50.448%", top: "22.603%", width: "47.090%", height: "39.755%" }}
-        />
-        <span className="absolute bg-white" style={{ left: "17.485%", top: "27.397%", width: "14.995%", height: "4.736%" }} />
-        <span className="absolute bg-white" style={{ left: "1.902%", top: "81.335%", width: "88.700%", height: "4.795%" }} />
-      </ShoeCard>
-
-      <ShoeCard className="left-[58.812%] top-[68.224%]">
-        <img
-          src={media("hero-br.png")}
-          alt=""
-          className="absolute max-w-none"
-          style={{ left: "9.28%", top: "31.39%", width: "80.79%", height: "53.86%" }}
-        />
-      </ShoeCard>
-    </div>
-  );
-}
-
-function ShoeCard({ className, children }: { className: string; children: ReactNode }) {
-  return (
-    <div
-      className={`absolute aspect-square w-[27.392%] overflow-hidden rounded-[10px] border border-[#ebebeb] bg-white ${className}`}
-    >
-      {children}
+      </div>
     </div>
   );
 }
@@ -1360,7 +1083,10 @@ function SpotlightVoltCard({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <div className="absolute left-0 top-0 z-[2] h-[820px] w-[1084px] rounded-[25px] bg-[#cfff5e] text-[#191919]">
+    <div
+      data-parallax-depth="0.85"
+      className="absolute left-0 top-0 z-[2] h-[820px] w-[1084px] rounded-[25px] bg-[#cfff5e] text-[#191919] will-change-transform"
+    >
       <p className="absolute left-[66px] top-[80px] text-[15px] font-medium leading-none">Data Capture</p>
       <img
         src={media("spotlight-20.png")}
@@ -1405,6 +1131,79 @@ function SpotlightVoltCard({ compact = false }: { compact?: boolean }) {
 }
 
 function FeatureSpotlightStage() {
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(hover: none)").matches) return;
+
+    const mouse = { x: 0, y: 0 };
+    const layers = [...stage.querySelectorAll<HTMLElement>("[data-parallax-depth]")].map((el) => ({
+      el,
+      depth: Number(el.dataset.parallaxDepth) || 1,
+      x: 0,
+      y: 0,
+    }));
+
+    const onMove = (event: MouseEvent) => {
+      const rect = stage.getBoundingClientRect();
+      const visLeft = Math.max(rect.left, 0);
+      const visRight = Math.min(rect.right, window.innerWidth);
+      const visTop = Math.max(rect.top, 0);
+      const visBottom = Math.min(rect.bottom, window.innerHeight);
+      const inside =
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom;
+
+      if (!inside || visRight <= visLeft || visBottom <= visTop) {
+        mouse.x = 0;
+        mouse.y = 0;
+        return;
+      }
+
+      mouse.x = event.clientX - (visLeft + visRight) / 2;
+      mouse.y = event.clientY - (visTop + visBottom) / 2;
+    };
+
+    const onLeave = () => {
+      mouse.x = 0;
+      mouse.y = 0;
+    };
+
+    const clamp = (value: number, max: number) => Math.max(-max, Math.min(max, value));
+
+    let frame = 0;
+    const tick = () => {
+      const canvas = stage.querySelector<HTMLElement>(".feature-spotlight-canvas");
+      const scale = canvas ? canvas.getBoundingClientRect().width / 1640 : 1;
+
+      for (const layer of layers) {
+        const factor = (layer.depth * -1) / 20;
+        const maxShift = 28 * layer.depth;
+        const targetX = clamp((mouse.x * factor) / scale, maxShift);
+        const targetY = clamp((mouse.y * factor) / scale, maxShift);
+        layer.x += (targetX - layer.x) * 0.05;
+        layer.y += (targetY - layer.y) * 0.05;
+        layer.el.style.transform = `translate3d(${layer.x}px, ${layer.y}px, 0)`;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+
+    window.addEventListener("mousemove", onMove);
+    document.addEventListener("mouseleave", onLeave);
+    frame = requestAnimationFrame(tick);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      document.removeEventListener("mouseleave", onLeave);
+      cancelAnimationFrame(frame);
+      for (const layer of layers) layer.el.style.transform = "";
+    };
+  }, []);
+
   return (
     <>
       <div className="mt-10 flex flex-col gap-10 lg:hidden">
@@ -1426,16 +1225,25 @@ function FeatureSpotlightStage() {
         </div>
       </div>
 
-      <div className="feature-spotlight-stage relative mt-[140px] hidden w-full lg:block">
+      <div ref={stageRef} className="feature-spotlight-stage relative mt-[140px] hidden w-full lg:block">
         <div className="feature-spotlight-canvas">
           <SpotlightVoltCard />
-          <div className="absolute left-[939px] top-[289px] z-[1]">
+          <div
+            data-parallax-depth="0.6"
+            className="absolute left-[939px] top-[289px] z-[1] will-change-transform"
+          >
             <GateFlagGrid />
           </div>
-          <div className="absolute left-[138px] top-[980px] z-[3] w-[443.735px]">
+          <div
+            data-parallax-depth="1.2"
+            className="absolute left-[138px] top-[980px] z-[3] w-[443.735px] will-change-transform"
+          >
             <PluginWindow file="spotlight-22.png" />
           </div>
-          <div className="absolute left-[367.865px] top-[1192.438px] z-[4] w-[443.134px]">
+          <div
+            data-parallax-depth="1.45"
+            className="absolute left-[367.865px] top-[1192.438px] z-[4] w-[443.134px] will-change-transform"
+          >
             <PluginWindow file="spotlight-23.png" />
           </div>
           <div className="absolute left-[957px] top-[1420px] w-[533px]">
@@ -1742,7 +1550,7 @@ function SmartLineArtSection() {
     <section
       data-tone="black"
       data-smart-line-art
-      className="smart-line-art bg-[#0a0a0a] pt-28 pb-16 text-white lg:pt-[260px] lg:pb-[100px]"
+      className="smart-line-art bg-[#0a0a0a] pt-[310px] pb-0 text-white lg:pt-[min(500px,calc(100vh-500px))]"
     >
       <div className="designers-frame mx-auto">
         <div>
@@ -1857,7 +1665,7 @@ function SmartLineArtGraphic() {
   return (
     <div
       ref={boxRef}
-      className="smart-line-art-graphic relative mt-16 flex flex-col gap-4 overflow-hidden rounded-[25px] bg-[#cfff5e] p-4 lg:mt-[140px] lg:block lg:aspect-[1640/1997] lg:p-0"
+      className="smart-line-art-graphic relative mt-16 flex flex-col gap-4 overflow-hidden rounded-[25px] bg-[#cfff5e] p-4 lg:mt-[140px] lg:block lg:aspect-[1640/2700] lg:p-0"
     >
       <div className="grid grid-cols-2 gap-3 lg:contents">
         <SmartLineArtCard
@@ -1865,28 +1673,28 @@ function SmartLineArtGraphic() {
           alt="Air Max 95 line art"
           depth={1.35}
           radiusClassName="rounded-[10px]"
-          className="lg:absolute lg:left-[8.537%] lg:top-[14.922%] lg:z-[1] lg:h-[13.620%] lg:w-[16.585%]"
+          className="lg:absolute lg:left-[8.537%] lg:top-[11.037%] lg:z-[1] lg:h-[10.074%] lg:w-[16.585%]"
         />
         <SmartLineArtCard
           file="sla-airmaxplus.png"
           alt="Air Max Plus line art"
           depth={1.45}
           radiusClassName="rounded-[10px]"
-          className="lg:absolute lg:left-[8.537%] lg:top-[31.046%] lg:z-[2] lg:h-[13.620%] lg:w-[16.585%]"
+          className="lg:absolute lg:left-[8.537%] lg:top-[22.963%] lg:z-[2] lg:h-[10.074%] lg:w-[16.585%]"
         />
         <SmartLineArtCard
           file="sla-airmax97.png"
           alt="Air Max 97 line art"
           depth={1.15}
           radiusClassName="rounded-[10px]"
-          className="lg:absolute lg:left-[21.341%] lg:top-[7.011%] lg:z-[3] lg:h-[13.620%] lg:w-[16.585%]"
+          className="lg:absolute lg:left-[21.341%] lg:top-[5.185%] lg:z-[3] lg:h-[10.074%] lg:w-[16.585%]"
         />
         <SmartLineArtCard
           file="sla-airmax90.png"
           alt="Air Max 90 line art"
           depth={1.25}
           radiusClassName="rounded-[10px]"
-          className="lg:absolute lg:left-[21.402%] lg:top-[24.136%] lg:z-[4] lg:h-[13.620%] lg:w-[16.585%]"
+          className="lg:absolute lg:left-[21.402%] lg:top-[17.852%] lg:z-[4] lg:h-[10.074%] lg:w-[16.585%]"
         />
       </div>
       <SmartLineArtCard
@@ -1894,10 +1702,10 @@ function SmartLineArtGraphic() {
         alt="Air Max 270 React line art with labeled parts"
         depth={0.55}
         radiusClassName="rounded-[6px]"
-        className="lg:absolute lg:left-[40.610%] lg:top-[11.718%] lg:z-[5] lg:h-[28.242%] lg:w-[51.098%]"
+        className="lg:absolute lg:left-[40.610%] lg:top-[8.667%] lg:z-[5] lg:h-[20.889%] lg:w-[51.098%]"
       />
       <div
-        className="relative lg:absolute lg:left-[8.537%] lg:top-[51.678%] lg:z-[6] lg:h-[41.312%] lg:w-[83.171%]"
+        className="relative lg:absolute lg:left-[8.537%] lg:top-[38.222%] lg:z-[6] lg:h-[30.556%] lg:w-[83.171%]"
         style={{ filter: "drop-shadow(8px 8px 40px rgba(0, 0, 0, 0.25))" }}
       >
         <div className="flex h-full flex-col overflow-hidden rounded-[20px]">
@@ -1920,6 +1728,7 @@ function SmartLineArtGraphic() {
           </div>
         </div>
       </div>
+      <SmartLineArtTrail />
     </div>
   );
 }
@@ -1955,29 +1764,38 @@ function ClosingSection() {
       data-closing
       className="closing-statement flex min-h-screen items-center justify-center bg-[#0a0a0a] px-6 py-24"
     >
-      <div className="flex w-full max-w-[759px] flex-col items-center text-center">
-        <img src={media("swoosh.svg")} alt="" width={219} height={75} />
-        <h2 className="mt-[52px] text-[clamp(36px,4.2vw,64px)] font-extrabold leading-none text-white">
+      <div className="flex w-full max-w-[641px] flex-col items-center text-center">
+        <img src={media("swoosh.svg")} alt="" width={219} height={75} className="h-[75px] w-[219px]" />
+        <h2 className="mt-[52px] text-[clamp(36px,4.2vw,64px)] font-extrabold leading-[1.203] text-white">
           More Time to Create
         </h2>
-        <p className="mt-6 max-w-[759px] text-[20px] font-light leading-[32px] text-white">
+        <p className="mt-[23px] max-w-[534px] text-[20px] font-light leading-[32px] text-white">
           Our goal wasn&apos;t to change how designers designed shoes. It was to change how Nike
           captured the decisions they were already making.
         </p>
+        <a
+          href={`mailto:${siteConfig.email}`}
+          className="btn-glow mt-16 inline-flex items-center justify-center rounded-[145px] border border-white px-10 py-5 font-inter text-[20px] font-extrabold leading-[24px] text-white lg:mt-[140px] lg:px-16 lg:py-6 lg:text-[24px]"
+        >
+          Get In Touch
+        </a>
       </div>
     </section>
   );
 }
 
+const caseFooterReveal =
+  "max-w-0 overflow-hidden whitespace-nowrap text-[12px] font-normal leading-[24px] opacity-0 transition-[max-width,opacity,margin] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:ml-2.5 group-hover:max-w-[8rem] group-hover:opacity-100 group-focus-visible:ml-2.5 group-focus-visible:max-w-[8rem] group-focus-visible:opacity-100";
+
 function CaseFooter() {
   return (
-    <div className="flex items-center gap-3">
+    <div className="contact-dock flex items-center gap-3 font-inter">
       <a
         href={`mailto:${siteConfig.email}`}
         aria-label="Email Me"
-        className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-full border border-current"
+        className="btn-glow group inline-flex h-[38px] items-center justify-center rounded-[25px] border border-current px-[6px] font-inter text-[12px] font-normal leading-[24px] hover:px-[17px] focus-visible:px-[17px]"
       >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0">
           <path
             d="M5 5H19C20.1046 5 21 5.89543 21 7V17C21 18.1046 20.1046 19 19 19H5C3.89543 19 3 18.1046 3 17V7C3 5.89543 3.89543 5 5 5Z"
             stroke="currentColor"
@@ -1986,20 +1804,22 @@ function CaseFooter() {
           />
           <path d="M3 7L12 13L21 7" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
+        <span className={caseFooterReveal}>Email Me</span>
       </a>
       <a
         href={siteConfig.linkedin}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="LinkedIn"
-        className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-full border border-current"
+        className="btn-glow group inline-flex h-[38px] items-center justify-center rounded-[25px] border border-current px-[10px] hover:px-[17px] focus-visible:px-[17px]"
       >
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden className="shrink-0">
           <path
             d="M0 1.14614C0 0.513313 0.526012 0 1.17491 0H14.8251C15.474 0 16 0.513315 16 1.14614V14.8539C16 15.4869 15.474 16 14.8251 16L1.17491 16C0.526012 16 0 15.4869 0 14.8539V1.14614ZM4.94338 13.3937V6.16876H2.54196V13.3937H4.94338ZM3.74266 5.18232C4.58008 5.18232 5.10131 4.62753 5.10131 3.9342C5.0857 3.22527 4.58008 2.68587 3.75854 2.68587C2.93709 2.68587 2.4 3.22527 2.4 3.9342C2.4 4.62753 2.92112 5.18232 3.72701 5.18232H3.74266ZM8.6514 13.3937V9.35897C8.6514 9.14304 8.667 8.92732 8.73042 8.77296C8.90401 8.34153 9.29915 7.89471 9.96255 7.89471C10.8315 7.89471 11.1791 8.55725 11.1791 9.52851V13.3937H13.5803V9.251C13.5803 7.03184 12.3956 5.99922 10.8156 5.99922C9.54177 5.99922 8.9706 6.69937 8.65146 7.19167V7.21656H8.63543C8.6407 7.20832 8.64605 7.20003 8.65146 7.19167V6.16876H6.25007C6.28158 6.8467 6.25007 13.3937 6.25007 13.3937H8.6514Z"
             fill="currentColor"
           />
         </svg>
+        <span className={caseFooterReveal}>LinkedIn</span>
       </a>
     </div>
   );
