@@ -84,6 +84,15 @@ const DESIGNERS = new Set([
   "sla-airmaxplus.png",
   "sla-react.png",
   "sla-prototype.mp4",
+  "sla-grid-01.png",
+  "sla-grid-02.png",
+  "sla-grid-03.png",
+  "sla-grid-04.png",
+  "sla-grid-05.png",
+  "sla-grid-06.png",
+  "sla-grid-07.png",
+  "sla-grid-08.png",
+  "sla-grid-09.png",
 ]);
 
 type Params = { params: Promise<{ project: string; file: string }> };
