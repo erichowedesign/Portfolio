@@ -73,7 +73,8 @@ export function DesigningForDesignersLayout({ project, shoe }: { project: Galler
           stops[i].hasAttribute("data-smart-line-art") ||
           stops[i].hasAttribute("data-my-role") ||
           stops[i].hasAttribute("data-creative-environment") ||
-          stops[i].hasAttribute("data-challenge");
+          stops[i].hasAttribute("data-challenge") ||
+          stops[i].hasAttribute("data-feature-spotlight");
         const edge = hardEdge ? 120 : midpoint;
         if (stops[i].getBoundingClientRect().top <= edge) {
           tone = (stops[i].dataset.tone as Tone) || tone;
@@ -88,12 +89,14 @@ export function DesigningForDesignersLayout({ project, shoe }: { project: Galler
       const smartLineArt = root.querySelector<HTMLElement>("[data-smart-line-art]");
       const closing = root.querySelector<HTMLElement>("[data-closing]");
       const challenge = root.querySelector<HTMLElement>("[data-challenge]");
+      const spotlight = root.querySelector<HTMLElement>("[data-feature-spotlight]");
       const myRoleRect = myRole?.getBoundingClientRect();
       const creativeRect = creative?.getBoundingClientRect();
       const protectRect = protectPanel?.getBoundingClientRect();
       const smartLineArtRect = smartLineArt?.getBoundingClientRect();
       const closingRect = closing?.getBoundingClientRect();
       const challengeRect = challenge?.getBoundingClientRect();
+      const spotlightRect = spotlight?.getBoundingClientRect();
       // Keep the page white while My Role is on screen, then cut to black
       // once that panel has almost left.
       if (myRoleRect && creativeRect && myRoleRect.bottom <= 120 && creativeRect.bottom > 120) {
@@ -146,13 +149,25 @@ export function DesigningForDesignersLayout({ project, shoe }: { project: Galler
         tone = challengeRect.top <= -20 ? "volt" : "black";
       }
 
+      // Keep the page white while Feature Spotlight covers Standing Ovation,
+      // then cut to volt once that panel has almost left.
+      const spotlightHandoff = Boolean(
+        spotlightRect &&
+          spotlightRect.top < window.innerHeight &&
+          spotlightRect.bottom > 0,
+      );
+      if (spotlightHandoff && spotlightRect) {
+        tone = spotlightRect.bottom <= 120 ? "volt" : spotlightRect.top <= 120 ? "white" : tone;
+      }
+
       const hard =
         roleHandoff ||
         creativeHandoff ||
         covering(protectPanel) ||
         protectHandoff ||
         closingHandoff ||
-        challengeHandoff;
+        challengeHandoff ||
+        spotlightHandoff;
       root.toggleAttribute("data-hard-tone", hard);
       html.toggleAttribute("data-hard-tone", hard);
       body.toggleAttribute("data-hard-tone", hard);
@@ -297,20 +312,24 @@ export function DesigningForDesignersLayout({ project, shoe }: { project: Galler
         </div>
       </section>
 
-      <section
-        data-tone="white"
-        data-feature-spotlight
-        className="feature-spotlight designers-frame mx-auto pt-28 pb-16 lg:pt-[260px] lg:pb-[140px]"
-      >
-        <SectionCopy
-          title="Feature Spotlight"
-          heading="Capturing data without data entry"
-          body="We introduced standardized gate flags to capture important product creation milestones directly from footwear artwork. While this simplified data capture, it uncovered another challenge: designers still had to open and reupload hundreds of individual files just to update a milestone."
-        />
-        <FeatureSpotlightStage />
-      </section>
+      <div className="impact-reveal relative">
+        <section
+          data-tone="white"
+          data-feature-spotlight
+          className="feature-spotlight"
+        >
+          <div className="designers-frame mx-auto pt-28 pb-16 lg:pt-[260px] lg:pb-[140px]">
+            <SectionCopy
+              title="Feature Spotlight"
+              heading="Capturing data without data entry"
+              body="We introduced standardized gate flags to capture important product creation milestones directly from footwear artwork. While this simplified data capture, it uncovered another challenge: designers still had to open and reupload hundreds of individual files just to update a milestone."
+            />
+            <FeatureSpotlightStage />
+          </div>
+        </section>
 
-      <ImpactSection project={project} />
+        <ImpactSection project={project} />
+      </div>
 
       <div className="sla-reveal relative">
         <SmartLineArtSection shoe={shoe} />
@@ -514,91 +533,36 @@ function HoursModels() {
 }
 
 function ImpactSection({ project }: { project: GalleryProject }) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const stickyRef = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    const sticky = stickyRef.current;
-    if (!section || !sticky) return;
-
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion) {
-      setVisible(true);
-      return;
-    }
-
-    let frame = 0;
-
-    const update = () => {
-      frame = 0;
-      const spotlight = document.querySelector<HTMLElement>("[data-feature-spotlight]");
-      if (!spotlight) return;
-
-      const vh = window.innerHeight;
-      const holdDistance = vh * 0.8;
-      const stickyHeight = sticky.offsetHeight;
-      section.style.height = `${stickyHeight + holdDistance}px`;
-      sticky.style.top = "0px";
-
-      const nextVisible = spotlight.getBoundingClientRect().bottom <= 0;
-      setVisible((current) => (current === nextVisible ? current : nextVisible));
-    };
-
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
-
   return (
     <>
-      <section ref={sectionRef} data-tone="volt" className="impact-statement relative">
-        <div
-          ref={stickyRef}
-          className="impact-statement-pin designers-frame sticky top-0 mx-auto flex min-h-screen flex-col motion-reduce:static"
-        >
-          <div
-            className="flex w-full flex-1 flex-col transition-opacity duration-500 ease-out motion-reduce:transition-none"
-            style={{ opacity: visible ? 1 : 0 }}
-          >
-            <div className="grid w-full max-w-[1501px] gap-6 lg:grid-cols-[minmax(0,560fr)_minmax(0,941fr)] lg:items-start lg:gap-0">
-              <h2 className="text-[clamp(24px,1.67vw,32px)] font-light leading-[1.22] text-[#0a0a0a] lg:pt-[17px]">
-                The Impact
-              </h2>
-              <div className="lg:w-full">
-                <h3 className="text-[clamp(40px,5vw,96px)] font-bold leading-[1.21] text-[#1f1f1f]">
-                  A Standing Ovation
-                </h3>
-                <p className="mt-6 max-w-[941px] text-[clamp(18px,1.25vw,24px)] font-light leading-[32px] text-[#1f1f1f] lg:mt-6">
-                  When we demonstrated bulk gate management to a room of color designers, they stood up and cheered. It was a memorable reminder of how much a seemingly small improvement could impact someone&apos;s everyday work.
-                </p>
-              </div>
+      <section data-tone="volt" className="impact-statement relative bg-[#cfff5e] text-[#0a0a0a]">
+        <div className="impact-statement-pin designers-frame sticky top-0 mx-auto flex min-h-screen flex-col bg-[#cfff5e] motion-reduce:static">
+          <div className="grid w-full max-w-[1501px] gap-6 lg:grid-cols-[minmax(0,560fr)_minmax(0,941fr)] lg:items-start lg:gap-0">
+            <h2 className="text-[clamp(24px,1.67vw,32px)] font-light leading-[1.22] text-[#0a0a0a] lg:pt-[17px]">
+              The Impact
+            </h2>
+            <div className="lg:w-full">
+              <h3 className="text-[clamp(40px,5vw,96px)] font-bold leading-[1.21] text-[#1f1f1f]">
+                A Standing Ovation
+              </h3>
+              <p className="mt-6 max-w-[941px] text-[clamp(18px,1.25vw,24px)] font-light leading-[32px] text-[#1f1f1f] lg:mt-6">
+                When we demonstrated bulk gate management to a room of color designers, they stood up and cheered. It was a memorable reminder of how much a seemingly small improvement could impact someone&apos;s everyday work.
+              </p>
             </div>
-            <div className="mt-10 grid grid-cols-3 items-end justify-items-center gap-3 lg:mt-[140px] lg:flex lg:flex-nowrap lg:justify-between lg:gap-0">
-              <img src={media("clap-3.svg")} alt="" width={240} height={274} className="h-auto w-[clamp(64px,18vw,240px)] lg:w-[min(240px,14.65%)]" />
-              <span className="inline-flex w-[clamp(64px,18vw,240px)] -scale-y-100 rotate-180 lg:w-[min(240px,14.65%)]">
-                <img src={media("clap-6.svg")} alt="" width={240} height={274} className="h-auto w-full" />
-              </span>
-              <img src={media("clap-1.svg")} alt="" width={240} height={274} className="h-auto w-[clamp(64px,18vw,240px)] lg:w-[min(240px,14.65%)]" />
-              <span className="inline-flex w-[clamp(64px,18vw,240px)] -scale-y-100 rotate-180 lg:w-[min(240px,14.65%)]">
-                <img src={media("clap-5.svg")} alt="" width={240} height={274} className="h-auto w-full" />
-              </span>
-              <img src={media("clap-2.svg")} alt="" width={240} height={274} className="h-auto w-[clamp(64px,18vw,240px)] lg:w-[min(240px,14.65%)]" />
-              <span className="inline-flex w-[clamp(64px,18vw,240px)] -scale-y-100 rotate-180 lg:w-[min(240px,14.65%)]">
-                <img src={media("clap-4.svg")} alt="" width={240} height={274} className="h-auto w-full" />
-              </span>
-            </div>
+          </div>
+          <div className="mt-10 grid grid-cols-3 items-end justify-items-center gap-3 lg:mt-[140px] lg:flex lg:flex-nowrap lg:justify-between lg:gap-0">
+            <img src={media("clap-3.svg")} alt="" width={240} height={274} className="h-auto w-[clamp(64px,18vw,240px)] lg:w-[min(240px,14.65%)]" />
+            <span className="inline-flex w-[clamp(64px,18vw,240px)] -scale-y-100 rotate-180 lg:w-[min(240px,14.65%)]">
+              <img src={media("clap-6.svg")} alt="" width={240} height={274} className="h-auto w-full" />
+            </span>
+            <img src={media("clap-1.svg")} alt="" width={240} height={274} className="h-auto w-[clamp(64px,18vw,240px)] lg:w-[min(240px,14.65%)]" />
+            <span className="inline-flex w-[clamp(64px,18vw,240px)] -scale-y-100 rotate-180 lg:w-[min(240px,14.65%)]">
+              <img src={media("clap-5.svg")} alt="" width={240} height={274} className="h-auto w-full" />
+            </span>
+            <img src={media("clap-2.svg")} alt="" width={240} height={274} className="h-auto w-[clamp(64px,18vw,240px)] lg:w-[min(240px,14.65%)]" />
+            <span className="inline-flex w-[clamp(64px,18vw,240px)] -scale-y-100 rotate-180 lg:w-[min(240px,14.65%)]">
+              <img src={media("clap-4.svg")} alt="" width={240} height={274} className="h-auto w-full" />
+            </span>
           </div>
         </div>
       </section>

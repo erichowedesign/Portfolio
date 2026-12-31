@@ -149,13 +149,20 @@
     padding-right: clamp(24px, 7.3vw, 140px);
   }
 
-  /* Designing With Designers shares the page fill so Feature Spotlight can
-     ease the whole background, including the section still leaving above. */
-  .designing-with,
-  .feature-spotlight {
+  /* Designing With Designers shares the page fill so the background can
+     ease before Feature Spotlight covers it. */
+  .designing-with {
     background: transparent;
     color: inherit;
     transition: color 0.35s ease-in-out;
+  }
+
+  .impact-reveal .feature-spotlight {
+    position: relative;
+    z-index: 2;
+    background: #ffffff;
+    color: #0a0a0a;
+    border-radius: 20px 20px 0 0;
   }
 
   .hero-handoff .hero-pin {
@@ -214,6 +221,9 @@
   }
 
   .protect-handoff {
+    position: relative;
+    z-index: 20;
+    margin-top: -100vh;
     background: #cfff5e;
   }
 
@@ -325,8 +335,11 @@
   }
 
   .impact-statement {
-    /* Fallback before JS sizes the pin to the statement and the hold after it fades in. */
-    height: 180vh;
+    /* Sit under the last screen of Feature Spotlight so that panel can slide
+       away while the Standing Ovation graphic and text stay pinned. */
+    z-index: 1;
+    height: 310vh;
+    margin-top: -100vh;
   }
 
   .impact-statement-pin {
@@ -537,7 +550,12 @@
     }
 
     .impact-statement {
-      height: auto;
+      height: 100vh;
+      margin-top: 0;
+    }
+
+    .protect-handoff {
+      margin-top: 0;
     }
 
     .my-role-track {
